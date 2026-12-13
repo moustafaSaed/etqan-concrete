@@ -6,9 +6,11 @@ use App\Models\Material;
 use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Support\Money;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 // شاشات المشتريات. مفيش مسح: لو شرا اتسجّل غلط بيتعدّل
@@ -111,6 +113,11 @@ class PurchaseController extends Controller
 
         // الإجمالي بيتحسب هنا دايمًا (مش بيتبعت من الفورم)، عشان محدش يكتبه غلط
         $data['total'] = Money::multiply($data['quantity'], $data['unit_price']);
+
+        // الإجمالي لازم يدخل في عمود decimal(12, 2) (أقصاه 9,999,999,999.99)
+        if (BigDecimal::of($data['total'])->isGreaterThan('9999999999.99')) {
+            throw ValidationException::withMessages(['quantity' => 'الإجمالي (الكمية × السعر) أكبر من المسموح. راجع الكمية والسعر.']);
+        }
 
         return $data;
     }

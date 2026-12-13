@@ -30,7 +30,7 @@
                         <td class="p-3">{{ $material->unit->label() }}</td>
                         {{-- الرصيد بالأحمر لو نزل عن حد الطلب أو بقى بالسالب --}}
                         @php($current = $stock[$material->id] ?? '0.000')
-                        @php($isLow = $current < 0 || ($material->reorder_level !== null && $current < $material->reorder_level))
+                        @php($isLow = $current < 0 || ($material->reorder_level !== null && $current <= $material->reorder_level))
                         <td dir="ltr" @class(['p-3 text-right font-medium', 'text-red-700' => $isLow])>{{ $current + 0 }}</td>
                         <td class="p-3">{{ $material->reorder_level !== null ? $material->reorder_level + 0 : '—' }}</td>
                         <td class="p-3">

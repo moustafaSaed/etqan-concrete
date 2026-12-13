@@ -37,6 +37,23 @@ class MaterialStock
         }
     }
 
+    // لما كمية النقلة بس هي اللي اتعدّلت (نفس الخلطة): بنكبّر أو نصغّر الاستهلاك المحفوظ بنفس النسبة
+    // بدل ما نرجع للوصفة الحالية، عشان لو الوصفة اتغيّرت من ساعتها النقلة تفضل على وصفتها القديمة
+    // مثال: نقلة 10 م³ استهلكت 3.000 طن، الكمية بقت 10.5 ← 3.000 × 10.5 ÷ 10 = 3.150 طن
+    public static function rescaleConsumption(Trip $trip, string $oldQuantity): void
+    {
+        $old = BigDecimal::of($oldQuantity);
+        if ($old->isZero()) {
+            return; // مينفعش نقسم على صفر (والكمية أصلًا مبتبقاش صفر)
+        }
+
+        foreach ($trip->consumptions as $consumption) {
+            // بنقسم الأول بدقة عالية (10 أرقام) وبعدين نقرّب النتيجة النهائية لـ 3 أرقام
+            $perM3 = BigDecimal::of($consumption->quantity)->dividedBy($old, 10, RoundingMode::HalfUp);
+            $consumption->update(['quantity' => Money::multiply($trip->quantity, (string) $perM3, 3)]);
+        }
+    }
+
     // كارت خامة في فترة. $from و $to اختياريين بالشكل "2026-12-31"
     //
     // بيرجّع:
@@ -124,7 +141,7 @@ class MaterialStock
         return array_map(fn (BigDecimal $qty) => self::qty($qty), $stock);
     }
 
-    // الخامات الشغالة اللي رصيدها نزل عن حد الطلب (أو تحت الصفر)
+    // الخامات الشغالة اللي رصيدها وصل لحد الطلب أو نزل تحته (أو تحت الصفر)
     // بترجّع [['material' => ..., 'stock' => ...], ...]
     public static function lowStock(): array
     {
@@ -132,9 +149,9 @@ class MaterialStock
         $low = [];
         foreach (Material::active()->orderBy('name')->get() as $material) {
             $current = BigDecimal::of($stock[$material->id]);
-            $limit = $material->reorder_level !== null ? BigDecimal::of($material->reorder_level) : BigDecimal::zero();
-            // تحت حد الطلب، أو بالسالب حتى لو مفيش حد طلب
-            if ($current->isLessThan($limit) || $current->isNegative()) {
+            // وصل لحد الطلب أو نزل تحته، أو بالسالب (حتى لو مفيش حد طلب)
+            $reachedLimit = $material->reorder_level !== null && $current->isLessThanOrEqualTo($material->reorder_level);
+            if ($reachedLimit || $current->isNegative()) {
                 $low[] = ['material' => $material, 'stock' => $stock[$material->id]];
             }
         }

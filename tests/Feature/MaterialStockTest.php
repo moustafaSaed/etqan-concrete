@@ -100,9 +100,28 @@ class MaterialStockTest extends TestCase
         $this->put("/trips/{$trip->id}", $data);
         $this->assertSame('3.000', $trip->consumptions()->sole()->quantity);
 
-        // تعديل الكمية: بيتحسب من جديد بالوصفة الحالية
-        $this->put("/trips/{$trip->id}", ['quantity' => '5'] + $data);
-        $this->assertSame('2.000', $trip->consumptions()->sole()->quantity);
+        // تعديل الكمية بس: الاستهلاك بيتظبط بنفس النسبة على الوصفة القديمة (0.300) مش الجديدة
+        $this->put("/trips/{$trip->id}", ['quantity' => '10.5'] + $data);
+        $this->assertSame('3.150', $trip->consumptions()->sole()->quantity);
+
+        // تغيير الخلطة: بيتحسب من وصفة الخلطة الجديدة
+        $other = MixType::factory()->create();
+        MixMaterial::create(['mix_type_id' => $other->id, 'material_id' => $this->sand->id, 'quantity_per_m3' => '0.5']);
+        $this->put("/trips/{$trip->id}", ['mix_type_id' => $other->id, 'quantity' => '10'] + $data);
+        $consumption = $trip->consumptions()->sole();
+        $this->assertSame($this->sand->id, $consumption->material_id);
+        $this->assertSame('5.000', $consumption->quantity);
+    }
+
+    public function test_trip_saved_before_any_recipe_keeps_no_consumption_on_quantity_edit(): void
+    {
+        $trip = $this->postTrip('10');
+        $this->saveRecipe([$this->cement->id => '0.300']);
+
+        $this->put("/trips/{$trip->id}", ['order_number' => '1', 'trip_date' => '2026-12-15', 'project_id' => $trip->project_id,
+            'mix_type_id' => $this->mix->id, 'quantity' => '12', 'truck_id' => $trip->truck_id, 'driver_id' => $trip->driver_id]);
+
+        $this->assertSame(0, $trip->consumptions()->count());
     }
 
     public function test_stock_is_opening_plus_purchases_minus_consumption_plus_adjustments(): void
@@ -145,6 +164,9 @@ class MaterialStockTest extends TestCase
     {
         $this->post('/stock-adjustments', ['adjustment_date' => '2026-12-15', 'material_id' => $this->sand->id, 'quantity' => '0', 'reason' => ''])
             ->assertSessionHasErrors(['quantity', 'reason']);
+        // "0.000" برضه صفر
+        $this->post('/stock-adjustments', ['adjustment_date' => '2026-12-15', 'material_id' => $this->sand->id, 'quantity' => '0.000', 'reason' => 'x'])
+            ->assertSessionHasErrors(['quantity']);
 
         $this->post('/stock-adjustments', ['adjustment_date' => '2026-12-15', 'material_id' => $this->sand->id, 'quantity' => '-2.5', 'reason' => 'هالك'])
             ->assertRedirect("/materials/{$this->sand->id}");
@@ -159,7 +181,8 @@ class MaterialStockTest extends TestCase
 
     public function test_low_stock_shows_on_dashboard_and_reports_render(): void
     {
-        $this->cement->update(['reorder_level' => '150']); // 100 أقل من 150
+        // الرصيد 100 بالظبط = حد الطلب: لازم يظهر
+        $this->cement->update(['reorder_level' => '100']);
         $this->get('/')->assertOk()->assertSee('خامات محتاجة تتطلب')->assertSee('أسمنت');
         $this->assertCount(1, MaterialStock::lowStock());
 

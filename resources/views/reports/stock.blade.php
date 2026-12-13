@@ -38,7 +38,7 @@
                 @forelse ($rows as $row)
                     @php($material = $row['material'])
                     {{-- لو آخر الفترة تحت حد الطلب أو بالسالب: أحمر --}}
-                    @php($isLow = $row['closing'] < 0 || ($material->reorder_level !== null && $row['closing'] < $material->reorder_level))
+                    @php($isLow = $row['closing'] < 0 || ($material->reorder_level !== null && $row['closing'] <= $material->reorder_level))
                     <tr class="border-t border-slate-200">
                         <td class="p-3 font-medium">
                             <a href="{{ route('materials.show', $material) }}" class="text-blue-700 hover:underline">{{ $material->name }}</a>

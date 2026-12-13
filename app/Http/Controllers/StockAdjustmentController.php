@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Material;
 use App\Models\StockAdjustment;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -63,7 +64,13 @@ class StockAdjustmentController extends Controller
             'material_id' => ['required', 'integer', Rule::exists('materials', 'id')
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $adjustment?->material_id))],
             // بالإشارة: موجب أو سالب، بس مش صفر (التسوية بصفر مالهاش معنى)
-            'quantity' => ['required', 'numeric', 'decimal:0,3', 'not_in:0', 'min:-999999999', 'max:999999999'],
+            // الشرط الأخير دالة صغيرة: بنحوّل الرقم لـ BigDecimal عشان "0.000" و "-0" يتعرفوا إنهم صفر
+            'quantity' => ['required', 'numeric', 'decimal:0,3', 'min:-999999999', 'max:999999999',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    if (is_numeric($value) && BigDecimal::of($value)->isZero()) {
+                        $fail('الكمية مينفعش تبقى صفر.');
+                    }
+                }],
             'reason' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);

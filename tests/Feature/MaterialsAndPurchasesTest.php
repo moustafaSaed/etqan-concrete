@@ -99,6 +99,17 @@ class MaterialsAndPurchasesTest extends TestCase
             ->assertSessionHasErrors(['purchase_date', 'supplier_id', 'quantity', 'unit_price']);
     }
 
+    public function test_purchase_total_too_big_for_the_column_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post('/purchases', [
+                'purchase_date' => '2026-12-15', 'supplier_id' => Supplier::factory()->create()->id,
+                'material_id' => Material::factory()->create()->id, 'quantity' => '100000', 'unit_price' => '200000',
+            ])->assertSessionHasErrors(['quantity']);
+
+        $this->assertSame(0, Purchase::count());
+    }
+
     public function test_purchases_list_filters_and_totals_exactly(): void
     {
         $sand = Material::factory()->create(['name' => 'رمل', 'unit' => MaterialUnit::CubicMeter]);

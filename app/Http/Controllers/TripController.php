@@ -13,6 +13,7 @@ use App\Support\TripPricing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -50,10 +51,14 @@ class TripController extends Controller
         $data['unit_price'] = $data['price_is_manual'] ? $data['unit_price'] : $this->currentUnitPrice($data);
         $data['total'] = TripPricing::total($data['quantity'], $data['unit_price']);
 
-        $trip = Trip::create($data);
+        // transaction = النقلة واستهلاكها يتحفظوا مع بعض أو ميتحفظش ولا واحد،
+        // عشان منلاقيش نقلة من غير استهلاك لو حصل أي غلط في النص
+        DB::transaction(function () use ($data) {
+            $trip = Trip::create($data);
 
-        // استهلاك الخامات (كمية النقلة × وصفة الخلطة) بيتحفظ مع النقلة
-        MaterialStock::recordConsumption($trip);
+            // استهلاك الخامات (كمية النقلة × وصفة الخلطة) بيتحفظ مع النقلة
+            MaterialStock::recordConsumption($trip);
+        });
 
         return redirect()->route('trips.index')->with('success', 'اتسجّلت النقلة');
     }
@@ -95,13 +100,20 @@ class TripController extends Controller
         // الإجمالي دايمًا بيتحسب من جديد، لأن الكمية ممكن تكون اتعدّلت
         $data['total'] = TripPricing::total($data['quantity'], $data['unit_price']);
 
-        $trip->update($data);
+        DB::transaction(function () use ($trip, $data) {
+            $oldQuantity = $trip->quantity;
+            $trip->update($data);
 
-        // الاستهلاك بيتحسب من جديد بس لو الكمية أو الخلطة اتغيّروا
-        // (لو الوصفة اتغيّرت من ساعتها والنقلة نفسها زي ما هي، بنفضل على الاستهلاك القديم)
-        if ($trip->wasChanged(['quantity', 'mix_type_id'])) {
-            MaterialStock::recordConsumption($trip->fresh());
-        }
+            // الاستهلاك (snapshot زي السعر):
+            // - الخلطة اتغيّرت: الاستهلاك القديم مالوش معنى، فبنحسبه من وصفة الخلطة الجديدة
+            // - الكمية بس اتغيّرت: بنظبط الاستهلاك المحفوظ بنفس النسبة (من غير ما نرجع للوصفة الحالية)
+            // - غير كده: الاستهلاك زي ما هو
+            if ($trip->wasChanged('mix_type_id')) {
+                MaterialStock::recordConsumption($trip->fresh());
+            } elseif ($trip->wasChanged('quantity')) {
+                MaterialStock::rescaleConsumption($trip->fresh(), $oldQuantity);
+            }
+        });
 
         return redirect()->route('trips.index')->with('success', 'اتعدّلت النقلة');
     }
