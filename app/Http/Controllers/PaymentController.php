@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PaymentMethod;
+use App\Models\CashAccount;
 use App\Models\Customer;
 use App\Models\Payment;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,7 @@ class PaymentController extends Controller
     public function index(): View
     {
         $payments = Payment::query()
-            ->with(['customer', 'project'])
+            ->with(['customer', 'project', 'cashAccount'])
             ->orderByDesc('payment_date')
             ->orderByDesc('id')
             ->paginate(50);
@@ -30,6 +31,8 @@ class PaymentController extends Controller
             'customer_id' => $request->integer('customer_id') ?: null,
             'payment_date' => today(),
             'method' => PaymentMethod::Cash, // أغلب الدفعات كاش
+            // والكاش بيدخل الخزنة الرئيسية (أول خزنة كاش شغالة)
+            'cash_account_id' => CashAccount::active()->where('type', 'cash')->orderBy('id')->value('id'),
         ]));
     }
 
@@ -47,7 +50,7 @@ class PaymentController extends Controller
 
     public function update(Request $request, Payment $payment): RedirectResponse
     {
-        $payment->update($this->validated($request));
+        $payment->update($this->validated($request, $payment));
 
         return redirect()->route('payments.index')->with('success', 'اتعدّلت الدفعة');
     }
@@ -57,10 +60,12 @@ class PaymentController extends Controller
         return view('payments.form', [
             'payment' => $payment,
             'customers' => Customer::with(['projects' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get(),
+            // الخزن الشغالة، بالإضافة للي الدفعة دي عليها (لو اتوقفت بعدين)
+            'accounts' => CashAccount::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $payment->cash_account_id))->orderBy('name')->get(),
         ]);
     }
 
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Payment $payment = null): array
     {
         return $request->validate([
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
@@ -71,6 +76,10 @@ class PaymentController extends Controller
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999'],
             // Rule::enum = لازم القيمة تكون واحدة من قيم PaymentMethod
             'method' => ['required', Rule::enum(PaymentMethod::class)],
+            // الخزنة اللي الفلوس دخلتها: إجبارية للكاش (الكاش لازم يكون في خزنة)
+            // واختيارية للتحويل والشيك (الشيك اللي لسه متصرفش مش في أي خزنة)
+            'cash_account_id' => ['nullable', 'required_if:method,cash', 'integer', Rule::exists('cash_accounts', 'id')
+                ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $payment?->cash_account_id))],
             'reference' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ], [

@@ -3,6 +3,8 @@
 use App\Http\Controllers\AccountAdjustmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CashAccountController;
+use App\Http\Controllers\CashTransactionController;
+use App\Http\Controllers\CashTransferController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
@@ -59,6 +61,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('cash-accounts', CashAccountController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('expense-categories', ExpenseCategoryController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('cash-transactions', CashTransactionController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('cash-transfers', CashTransferController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -72,7 +76,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/adjustments', [AccountAdjustmentController::class, 'index'])->name('adjustments.index');
-    Route::get('/cash-accounts', [CashAccountController::class, 'index'])->name('cash-accounts.index');
+    // index + show (كشف حساب الخزنة)
+    Route::resource('cash-accounts', CashAccountController::class)->only(['index', 'show']);
+    Route::get('/cash-transactions', [CashTransactionController::class, 'index'])->name('cash-transactions.index');
+    Route::get('/cash-transfers', [CashTransferController::class, 'index'])->name('cash-transfers.index');
     Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->name('expense-categories.index');
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
 

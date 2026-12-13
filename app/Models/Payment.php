@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // دفعة من العميل. بتقلّل مديونيته
-#[Fillable(['customer_id', 'project_id', 'payment_date', 'amount', 'method', 'reference', 'notes'])]
+#[Fillable(['customer_id', 'project_id', 'payment_date', 'amount', 'method', 'cash_account_id', 'reference', 'notes'])]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */
@@ -28,6 +28,12 @@ class Payment extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    // الخزنة اللي الدفعة دخلتها. ممكن تبقى فاضية (شيك لسه متصرفش)
+    public function cashAccount(): BelongsTo
+    {
+        return $this->belongsTo(CashAccount::class);
     }
 
     public function project(): BelongsTo
