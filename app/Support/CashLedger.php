@@ -9,13 +9,14 @@ use App\Models\CashTransaction;
 use App\Models\CashTransfer;
 use App\Models\Expense;
 use App\Models\Payment;
+use App\Models\SupplierPayment;
 use Brick\Math\BigDecimal;
 
 // حسابات الخزنة كلها في مكان واحد
 //
 // القاعدة:
 // رصيد الخزنة = الرصيد الافتتاحي + دفعات العملاء + الوارد اليدوي + التحويلات الداخلة
-//             − المصروفات − المنصرف اليدوي − التحويلات الخارجة
+//             − المصروفات − دفعات الموردين − المنصرف اليدوي − التحويلات الخارجة
 //
 // زي كشف حساب العميل بالظبط: كل حركة ليها "أثر" (effect) بالإشارة
 // موجب = فلوس دخلت الخزنة، سالب = فلوس خرجت
@@ -115,6 +116,13 @@ class CashLedger
             ->select('cash_account_id', 'amount')->cursor();
         foreach ($expenses as $expense) {
             $add($expense->cash_account_id, (string) BigDecimal::of($expense->amount)->negated());
+        }
+
+        $supplierPayments = SupplierPayment::query()
+            ->when($upTo, fn ($q) => $q->whereDate('payment_date', '<=', $upTo))
+            ->select('cash_account_id', 'amount')->cursor();
+        foreach ($supplierPayments as $payment) {
+            $add($payment->cash_account_id, (string) BigDecimal::of($payment->amount)->negated());
         }
 
         $transactions = CashTransaction::query()
@@ -226,7 +234,19 @@ class CashLedger
             ];
         }
 
-        // 3) الوارد والمنصرف اليدوي
+        // 3) دفعات الموردين اللي خرجت منها
+        foreach (SupplierPayment::with('supplier')->where('cash_account_id', $account->id)->get() as $payment) {
+            $movements[] = [
+                'date' => $payment->payment_date,
+                'kind' => CashMovementKind::SupplierPayment,
+                'model' => $payment,
+                'description' => $payment->supplier->name.' — '.$payment->method->label()
+                    .($payment->reference ? " {$payment->reference}" : ''),
+                'effect' => (string) BigDecimal::of($payment->amount)->negated(),
+            ];
+        }
+
+        // 4) الوارد والمنصرف اليدوي
         foreach (CashTransaction::where('cash_account_id', $account->id)->get() as $transaction) {
             $movements[] = [
                 'date' => $transaction->transaction_date,
@@ -237,7 +257,7 @@ class CashLedger
             ];
         }
 
-        // 4) التحويلات: الخارجة من الخزنة دي، والداخلة ليها
+        // 5) التحويلات: الخارجة من الخزنة دي، والداخلة ليها
         $transfers = CashTransfer::with(['fromAccount', 'toAccount'])
             ->where(fn ($q) => $q->where('from_account_id', $account->id)->orWhere('to_account_id', $account->id))
             ->get();

@@ -30,6 +30,7 @@
                         ],
                         'الخامات' => [
                             'purchases.index' => 'المشتريات',
+                            'supplier-payments.index' => 'دفعات الموردين',
                             'suppliers.index' => 'الموردين',
                             'materials.index' => 'الخامات',
                         ],
@@ -39,6 +40,7 @@
                         ],
                         'التقارير' => [
                             'reports.debts' => 'مديونيات العملاء',
+                            'reports.supplier-debts' => 'مديونيات الموردين',
                         ],
                     ] as $group => $links)
                         {{-- التقارير كلها بتبدأ بـ "reports." فبنقارن اسم الـ route كامل، عشان ميتلوّنوش كلهم مع بعض

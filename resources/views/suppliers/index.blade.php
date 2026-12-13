@@ -23,6 +23,7 @@
                 <tr>
                     <th class="p-3">المورد</th>
                     <th class="p-3">التليفون</th>
+                    <th class="p-3">علينا له</th>
                     <th class="p-3">الحالة</th>
                     <th class="p-3"></th>
                 </tr>
@@ -31,9 +32,12 @@
                 @forelse ($suppliers as $supplier)
                     <tr class="border-t border-slate-200">
                         <td class="p-3 font-medium">
-                            {{ $supplier->name }}
+                            <a href="{{ route('suppliers.show', $supplier) }}" class="text-blue-700 hover:underline">{{ $supplier->name }}</a>
                         </td>
                         <td class="p-3" dir="ltr">{{ $supplier->phone ?: '—' }}</td>
+                        {{-- موجب = علينا (أحمر)، سالب = دفعنا زيادة (أخضر). dir="ltr" عشان علامة السالب تبان صح --}}
+                        @php($balance = $balances[$supplier->id] ?? '0.00')
+                        <td dir="ltr" @class(['p-3 text-right font-medium', 'text-red-700' => ! str_starts_with($balance, '-') && $balance !== '0.00', 'text-green-700' => str_starts_with($balance, '-')])>{{ number_format($balance, 2) }}</td>
                         <td class="p-3">
                             @if ($supplier->is_active)
                                 <span class="rounded bg-green-100 px-2 py-0.5 text-sm text-green-800">شغال</span>
@@ -48,7 +52,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="p-6 text-center text-slate-500">مفيش موردين.</td></tr>
+                    <tr><td colspan="5" class="p-6 text-center text-slate-500">مفيش موردين.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -19,6 +19,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SupplierPaymentController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\TruckController;
 use Illuminate\Support\Facades\Route;
@@ -71,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('materials', MaterialController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('suppliers', SupplierController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('purchases', PurchaseController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('supplier-payments', SupplierPaymentController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -91,11 +93,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->name('expense-categories.index');
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
     Route::get('/materials', [MaterialController::class, 'index'])->name('materials.index');
-    Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+    // index + show (كشف حساب المورد)
+    Route::resource('suppliers', SupplierController::class)->only(['index', 'show']);
+    Route::get('/supplier-payments', [SupplierPaymentController::class, 'index'])->name('supplier-payments.index');
     Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
 
     // 3) التقارير: للعرض بس، فمتاحة للكل
     Route::get('/customers/{customer}/statement', [ReportController::class, 'statement'])->name('customers.statement');
     Route::get('/reports/debts', [ReportController::class, 'debts'])->name('reports.debts');
     Route::get('/reports/cash-daily', [ReportController::class, 'cashDaily'])->name('reports.cash-daily');
+    Route::get('/reports/supplier-debts', [ReportController::class, 'supplierDebts'])->name('reports.supplier-debts');
 });

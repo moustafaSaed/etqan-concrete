@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Project;
+use App\Models\Supplier;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
+use App\Support\SupplierStatement;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
@@ -82,6 +84,32 @@ class ReportController extends Controller
             'previousDate' => Carbon::parse($date)->subDay()->format('Y-m-d'),
             'nextDate' => Carbon::parse($date)->addDay()->format('Y-m-d'),
             'report' => CashLedger::daily($date),
+        ]);
+    }
+
+    // تقرير مديونيات الموردين: اللي علينا لكل مورد، الأكبر فوق
+    public function supplierDebts(): View
+    {
+        // الموردين اللي رصيدهم مش صفر بس
+        $balances = array_filter(SupplierStatement::allBalances(), fn ($balance) => ! BigDecimal::of($balance)->isZero());
+        uasort($balances, fn ($a, $b) => BigDecimal::of($b)->compareTo($a));
+
+        // إجمالي اللي علينا (الأرصدة الموجبة)، وإجمالي اللي لينا (لو دفعنا لمورد زيادة)
+        $totalOwed = BigDecimal::zero();
+        $totalAdvance = BigDecimal::zero();
+        foreach ($balances as $balance) {
+            if (BigDecimal::of($balance)->isPositive()) {
+                $totalOwed = $totalOwed->plus($balance);
+            } else {
+                $totalAdvance = $totalAdvance->plus(BigDecimal::of($balance)->negated());
+            }
+        }
+
+        return view('reports.supplier-debts', [
+            'balances' => $balances,
+            'suppliers' => Supplier::whereIn('id', array_keys($balances))->get()->keyBy('id'),
+            'totalOwed' => AccountStatement::money($totalOwed),
+            'totalAdvance' => AccountStatement::money($totalAdvance),
         ]);
     }
 }
