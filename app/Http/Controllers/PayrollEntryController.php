@@ -9,6 +9,7 @@ use App\Models\Employee;
 use App\Models\PayrollEntry;
 use App\Models\PayrollRun;
 use App\Support\Payroll;
+use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -126,9 +127,21 @@ class PayrollEntryController extends Controller
         }
 
         $type = PayrollEntryType::from($data['type']);
+        if ($type === PayrollEntryType::Absence && BigDecimal::of($data['quantity'])->isGreaterThan(31)) {
+            throw ValidationException::withMessages(['quantity' => 'أيام الغياب مينفعش تبقى أكتر من 31 يوم.']);
+        }
+
         if ($type->usesQuantity()) {
-            // الإضافي والغياب: المبلغ بيتحسب هنا من بيانات الموظف ويتحفظ (snapshot)
-            $data['amount'] = Payroll::amountFor($type, Employee::findOrFail($data['employee_id']), $data['quantity']);
+            // الإضافي والغياب: المبلغ بيتحسب من بيانات الموظف ويتحفظ (snapshot)
+            // في التعديل: بنحسبه من جديد بس لو النوع أو الموظف أو العدد اتغيّروا،
+            // عشان تعديل البيان مثلًا ميغيّرش المبلغ لو المرتب اتغيّر من ساعتها
+            $unchanged = $entry
+                && $entry->type === $type
+                && $entry->employee_id === (int) $data['employee_id']
+                && BigDecimal::of($entry->quantity ?? '0')->isEqualTo($data['quantity']);
+            $data['amount'] = $unchanged
+                ? $entry->amount
+                : Payroll::amountFor($type, Employee::findOrFail($data['employee_id']), $data['quantity']);
         } else {
             $data['quantity'] = null;
         }

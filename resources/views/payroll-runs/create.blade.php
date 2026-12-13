@@ -20,6 +20,11 @@
             الشهر ده اتعمله مسير خلاص. <a href="{{ route('payroll-runs.show', $existingRun) }}" class="font-medium underline">افتح القسايم</a>
         </p>
     @else
+        {{-- شهر قديم: المرتب الأساسي محسوب على المرتب الحالي، فلازم يتراجع --}}
+        @if ($month < today()->format('Y-m'))
+            <p class="mb-4 rounded bg-amber-50 p-3 text-amber-800">⚠️ ده شهر فات: المرتب الأساسي محسوب على مرتب كل موظف دلوقتي. لو حد مرتبه اتغيّر من ساعتها، راجع الأرقام قبل الصرف.</p>
+        @endif
+
         <div class="mb-4 overflow-x-auto rounded-lg bg-white shadow">
             <table class="w-full text-right text-sm">
                 <thead class="bg-slate-50 text-slate-500">

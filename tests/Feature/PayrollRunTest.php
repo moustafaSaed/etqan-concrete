@@ -136,6 +136,17 @@ class PayrollRunTest extends TestCase
         $this->assertSame('12700.50', PayrollRun::sole()->total_net);
     }
 
+    public function test_employee_hired_after_the_month_is_not_included_and_pay_date_must_be_in_or_after_month(): void
+    {
+        Employee::factory()->create(['name' => 'جديد', 'hire_date' => '2027-01-05']);
+
+        $this->post('/payroll-runs', ['month' => '2026-12', 'pay_date' => '2026-11-30', 'cash_account_id' => $this->box->id])
+            ->assertSessionHasErrors(['pay_date']);
+
+        $this->runPayroll()->assertRedirect();
+        $this->assertFalse(PayrollRun::sole()->lines()->with('employee')->get()->pluck('employee.name')->contains('جديد'));
+    }
+
     public function test_owner_can_view_but_not_run_or_cancel(): void
     {
         $this->runPayroll();

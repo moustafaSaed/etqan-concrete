@@ -8,6 +8,7 @@ use App\Models\PayrollEntry;
 use App\Models\PayrollRun;
 use App\Support\Payroll;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,11 +47,30 @@ class PayrollRunController extends Controller
         $data = $request->validate([
             // unique = مسير واحد بس لكل شهر
             'month' => ['required', 'date_format:Y-m', Rule::unique('payroll_runs', 'month')],
-            'pay_date' => ['required', 'date'],
+            // يوم الصرف لازم يكون من أول الشهر ده أو بعده (مش قبله)
+            'pay_date' => ['required', 'date', 'after_or_equal:'.$request->input('month').'-01'],
             'cash_account_id' => ['required', 'integer', Rule::exists('cash_accounts', 'id')->where('is_active', true)],
             'notes' => ['nullable', 'string', 'max:2000'],
-        ], ['month.unique' => 'الشهر ده اتعمله مسير قبل كده.']);
+        ], [
+            'month.unique' => 'الشهر ده اتعمله مسير قبل كده.',
+            'pay_date.after_or_equal' => 'يوم الصرف لازم يكون في الشهر ده أو بعده.',
+        ]);
 
+        try {
+            // كله في transaction: الحساب والتأكيدات والحفظ وقفل الحركات مع بعض،
+            // عشان أي حركة تتسجّل في نفس اللحظة يا تدخل المسير يا ترفض (الشهر اتقفل)
+            $run = DB::transaction(fn () => $this->createRun($data));
+        } catch (UniqueConstraintViolationException) {
+            // ضغطتين ورا بعض على "صرف": التانية بتلاقي المسير اتعمل
+            throw ValidationException::withMessages(['month' => 'الشهر ده اتعمله مسير قبل كده.']);
+        }
+
+        return redirect()->route('payroll-runs.show', $run)->with('success', "اتصرف مسير شهر {$run->month}");
+    }
+
+    // بيحسب المسير ويحفظه هو وسطوره ويقفل حركات الشهر (بيتنادى جوه transaction)
+    private function createRun(array $data): PayrollRun
+    {
         // بنحسب المعاينة من جديد وقت الحفظ (مش من الصفحة)، عشان لو حد زوّد حركة في النص تدخل
         $preview = Payroll::preview($data['month']);
 
@@ -65,30 +85,25 @@ class PayrollRunController extends Controller
             throw ValidationException::withMessages(['month' => "صافي المرتب بالسالب لـ: {$names}. أجّل جزء من السلفة للشهر الجاي (عدّل تاريخها) وبعدين اعمل المسير."]);
         }
 
-        // كله في transaction: يا المسير وسطوره وقفل الحركات يتعملوا مع بعض، يا ولا حاجة
-        $run = DB::transaction(function () use ($data, $preview) {
-            $run = PayrollRun::create($data + ['total_net' => $preview['total_net']]);
+        $run = PayrollRun::create($data + ['total_net' => $preview['total_net']]);
 
-            foreach ($preview['lines'] as $line) {
-                $run->lines()->create([
-                    'employee_id' => $line['employee']->id,
-                    'base_salary' => $line['base_salary'],
-                    'overtime' => $line['overtime'],
-                    'bonuses' => $line['bonuses'],
-                    'absence' => $line['absence'],
-                    'deductions' => $line['deductions'],
-                    'advances' => $line['advances'],
-                    'net' => $line['net'],
-                ]);
+        foreach ($preview['lines'] as $line) {
+            $run->lines()->create([
+                'employee_id' => $line['employee']->id,
+                'base_salary' => $line['base_salary'],
+                'overtime' => $line['overtime'],
+                'bonuses' => $line['bonuses'],
+                'absence' => $line['absence'],
+                'deductions' => $line['deductions'],
+                'advances' => $line['advances'],
+                'net' => $line['net'],
+            ]);
 
-                // الحركات اللي دخلت المسير بتتقفل (payroll_run_id مش في Fillable، فبنستخدم update على الـ query)
-                PayrollEntry::whereIn('id', $line['entries']->pluck('id'))->update(['payroll_run_id' => $run->id]);
-            }
+            // الحركات اللي دخلت المسير بتتقفل (payroll_run_id مش في Fillable، فبنستخدم update على الـ query)
+            PayrollEntry::whereIn('id', $line['entries']->pluck('id'))->update(['payroll_run_id' => $run->id]);
+        }
 
-            return $run;
-        });
-
-        return redirect()->route('payroll-runs.show', $run)->with('success', "اتصرف مسير شهر {$run->month}");
+        return $run;
     }
 
     // المسير = قسايم المرتبات، جاهزة للطباعة
