@@ -74,6 +74,7 @@ class Payroll
     }
 
     // معاينة مسير شهر قبل الصرف: سطر لكل موظف شغال + أي موظف موقوف ليه حركات مفتوحة في الشهر
+    // ⚠️ المرتب الأساسي = المرتب الحالي للموظف. فلو بتعمل مسير شهر قديم والمرتب اتغيّر من ساعتها، راجع الأرقام
     // بيرجّع: lines (كل سطر فيه employee + الأرقام + entries) و total_net
     public static function preview(string $month): array
     {
@@ -88,7 +89,10 @@ class Payroll
             ->get()
             ->groupBy('employee_id');
 
-        $employees = Employee::where('is_active', true)
+        // الشغالين (من غير اللي اتعيّنوا بعد آخر الشهر) + أي حد ليه حركات في الشهر
+        $employees = Employee::query()
+            ->where(fn ($q) => $q->where('is_active', true)
+                ->where(fn ($q) => $q->whereNull('hire_date')->orWhereDate('hire_date', '<=', $to)))
             ->orWhereIn('id', $entries->keys())
             ->orderBy('name')
             ->get();

@@ -70,6 +70,24 @@ class EmployeesAndPayrollEntriesTest extends TestCase
         $this->assertSame('91.00', PayrollEntry::sole()->amount);
     }
 
+    public function test_editing_description_keeps_amount_but_changing_quantity_recalculates(): void
+    {
+        $this->entry(['type' => 'absence', 'quantity' => '2']); // 466.67 على مرتب 7000
+        $entry = PayrollEntry::sole();
+        $this->employee->update(['monthly_salary' => '9000']);
+
+        $data = ['entry_date' => '2026-12-10', 'employee_id' => $this->employee->id, 'type' => 'absence', 'quantity' => '2.00'];
+        $this->put("/payroll-entries/{$entry->id}", $data + ['description' => 'تصحيح البيان']);
+        $this->assertSame('466.67', $entry->fresh()->amount);
+
+        // العدد اتغيّر: بيتحسب على المرتب الحالي (9000 ÷ 30 × 1 = 300)
+        $this->put("/payroll-entries/{$entry->id}", ['quantity' => '1'] + $data);
+        $this->assertSame('300.00', $entry->fresh()->amount);
+
+        // أكتر من 31 يوم غياب: مرفوض
+        $this->put("/payroll-entries/{$entry->id}", ['quantity' => '40'] + $data)->assertSessionHasErrors(['quantity']);
+    }
+
     public function test_advance_comes_out_of_the_cash_box(): void
     {
         $box = CashAccount::first();

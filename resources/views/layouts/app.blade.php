@@ -41,6 +41,7 @@
                             'drivers.index' => 'السواقين',
                         ],
                         'المرتبات' => [
+                            'payroll-runs.index' => 'مسيرات المرتبات',
                             'payroll-entries.index' => 'حركات المرتبات',
                             'employees.index' => 'الموظفين',
                         ],
