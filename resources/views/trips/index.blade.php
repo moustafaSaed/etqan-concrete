@@ -38,7 +38,13 @@
                         </td>
                         <td class="p-3">{{ $trip->mixType->name }}</td>
                         <td class="p-3">{{ $trip->quantity }}</td>
-                        <td class="p-3">{{ number_format($trip->unit_price, 2) }}</td>
+                        <td class="p-3">
+                            {{ number_format($trip->unit_price, 2) }}
+                            {{-- علامة واضحة لو السعر اتكتب بالإيد --}}
+                            @if ($trip->price_is_manual)
+                                <span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">يدوي</span>
+                            @endif
+                        </td>
                         <td class="p-3 font-medium">{{ number_format($trip->total, 2) }}</td>
                         {{-- المضخة: سعرها لو موجودة، وشَرطة لو مفيش --}}
                         <td class="p-3">{{ $trip->has_pump ? number_format($trip->pump_price, 2) : '—' }}</td>

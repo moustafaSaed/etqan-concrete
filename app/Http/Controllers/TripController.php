@@ -45,7 +45,8 @@ class TripController extends Controller
         $data = $this->validated($request);
 
         // السعر بيتحسب هنا من الأسعار الحالية ويتحفظ في النقلة (snapshot)
-        $data['unit_price'] = $this->currentUnitPrice($data);
+        // إلا لو مدخل البيانات كتب سعر يدوي للنقلة دي بالذات
+        $data['unit_price'] = $data['price_is_manual'] ? $data['unit_price'] : $this->currentUnitPrice($data);
         $data['total'] = TripPricing::total($data['quantity'], $data['unit_price']);
 
         Trip::create($data);
@@ -65,14 +66,19 @@ class TripController extends Controller
         // هنا أهم نقطة في الـ snapshot:
         // لو المشروع والخلطة زي ما هما، بنفضل على السعر المحفوظ في النقلة
         // حتى لو الأسعار اتغيّرت من ساعتها. يعني تصحيح الكمية مثلًا مش بيغيّر السعر
-        // السعر بيتحسب من جديد في حالتين بس:
+        // السعر بيتحسب من جديد من قايمة الأسعار في الحالات دي بس:
         // 1) المشروع أو الخلطة اتغيّروا (يبقى السعر القديم مالوش معنى)
         // 2) مدخل البيانات علّم بنفسه على "احسب السعر من جديد"
+        // 3) النقلة كانت بسعر يدوي واتشال منها اليدوي
         $mustReprice = $data['project_id'] != $trip->project_id
             || $data['mix_type_id'] != $trip->mix_type_id
-            || $request->boolean('reprice');
+            || $request->boolean('reprice')
+            || $trip->price_is_manual;
 
-        $data['unit_price'] = $mustReprice ? $this->currentUnitPrice($data) : $trip->unit_price;
+        // لو السعر يدوي، unit_price جاي من الفورم جاهز ومش محتاجين نعمل حاجة
+        if (! $data['price_is_manual']) {
+            $data['unit_price'] = $mustReprice ? $this->currentUnitPrice($data) : $trip->unit_price;
+        }
         // الإجمالي دايمًا بيتحسب من جديد، لأن الكمية ممكن تكون اتعدّلت
         $data['total'] = TripPricing::total($data['quantity'], $data['unit_price']);
 
@@ -143,7 +149,16 @@ class TripController extends Controller
             // required_if = سعر المضخة مطلوب بس لو "فيه مضخة" متعلّم عليها
             'pump_price' => ['nullable', 'required_if:has_pump,1', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'price_is_manual' => ['boolean'],
+            // سعر المتر اليدوي: مطلوب بس لو "سعر يدوي" متعلّم عليها
+            'unit_price' => ['nullable', 'required_if:price_is_manual,1', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999'],
         ]);
+
+        $data['price_is_manual'] = $request->boolean('price_is_manual');
+        // لو مش يدوي، بنشيل أي سعر جه من الفورم، عشان السعر يتحسب من القايمة بس
+        if (! $data['price_is_manual']) {
+            unset($data['unit_price']);
+        }
 
         $data['has_pump'] = $request->boolean('has_pump');
         // لو مفيش مضخة، بنمسح أي سعر مضخة اتكتب بالغلط، عشان ميتحسبش على العميل

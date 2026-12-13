@@ -47,5 +47,7 @@ return [
         'driver_id' => 'السواق',
         'has_pump' => 'فيه مضخة',
         'pump_price' => 'سعر المضخة',
+        'unit_price' => 'سعر المتر اليدوي',
+        'price_is_manual' => 'سعر يدوي',
     ],
 ];

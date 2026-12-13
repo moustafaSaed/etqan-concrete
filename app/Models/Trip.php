@@ -9,10 +9,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // نقلة خرسانة لمشروع
-// unit_price و total بيتحسبوا في الكنترولر وقت الحفظ (مش من الفورم)، عشان محدش يكتبهم غلط
+// unit_price و total بيتحسبوا في الكنترولر وقت الحفظ، إلا لو مدخل البيانات اختار "سعر يدوي"
 #[Fillable([
     'order_number', 'trip_date', 'project_id', 'mix_type_id', 'quantity',
-    'unit_price', 'total', 'truck_id', 'driver_id', 'has_pump', 'pump_price', 'notes',
+    'unit_price', 'price_is_manual', 'total', 'truck_id', 'driver_id', 'has_pump', 'pump_price', 'notes',
 ])]
 class Trip extends Model
 {
@@ -25,6 +25,7 @@ class Trip extends Model
             'trip_date' => 'date',      // بيرجع تاريخ نقدر نعرضه بأي شكل
             'quantity' => 'decimal:2',  // نص زي "8.50"
             'unit_price' => 'decimal:2',
+            'price_is_manual' => 'boolean',
             'total' => 'decimal:2',
             'has_pump' => 'boolean',
             'pump_price' => 'decimal:2',

@@ -125,6 +125,39 @@ class TripTest extends TestCase
         $this->assertSame('950.00', $trip->fresh()->unit_price);
     }
 
+    public function test_manual_price_is_used_and_marked(): void
+    {
+        $this->post('/trips', $this->tripData(['price_is_manual' => '1', 'unit_price' => '875.50']))
+            ->assertSessionHasNoErrors();
+
+        $trip = Trip::sole();
+        $this->assertTrue($trip->price_is_manual);
+        $this->assertSame('875.50', $trip->unit_price);
+        $this->assertSame('7441.75', $trip->total); // 8.5 × 875.50
+
+        // القايمة بتوضّح إن السعر يدوي
+        $this->get('/trips')->assertSee('يدوي');
+    }
+
+    public function test_manual_price_is_required_when_manual_is_checked(): void
+    {
+        $this->post('/trips', $this->tripData(['price_is_manual' => '1', 'unit_price' => '']))
+            ->assertSessionHasErrors('unit_price');
+    }
+
+    public function test_removing_manual_price_on_edit_goes_back_to_price_list(): void
+    {
+        $this->post('/trips', $this->tripData(['price_is_manual' => '1', 'unit_price' => '500']));
+        $trip = Trip::sole();
+
+        // اتشال "سعر يدوي": النقلة ترجع للسعر المحسوب (العام هنا 1000)
+        $this->put("/trips/{$trip->id}", $this->tripData(['truck_id' => $trip->truck_id, 'driver_id' => $trip->driver_id]));
+
+        $trip->refresh();
+        $this->assertFalse($trip->price_is_manual);
+        $this->assertSame('1000.00', $trip->unit_price);
+    }
+
     public function test_trip_with_pump_saves_pump_price(): void
     {
         $this->post('/trips', $this->tripData(['has_pump' => '1', 'pump_price' => '1500']))
