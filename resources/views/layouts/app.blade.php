@@ -18,12 +18,15 @@
                         'payments.index' => 'المدفوعات',
                         'adjustments.index' => 'التعديلات',
                         'reports.debts' => 'المديونيات',
+                        'expenses.index' => 'المصروفات',
+                        'cash-accounts.index' => 'الخزن',
                         'customers.index' => 'العملاء',
                         'projects.index' => 'المشاريع',
                         'price-lists.index' => 'الأسعار الخاصة',
                         'mix-types.index' => 'الخلطات',
                         'trucks.index' => 'العربيات',
                         'drivers.index' => 'السواقين',
+                        'expense-categories.index' => 'بنود المصروفات',
                     ] as $route => $label)
                         @php($active = request()->routeIs(Str::before($route, '.').'.*'))
                         <a href="{{ route($route) }}" @class(['hover:text-white', 'text-white font-bold' => $active, 'text-slate-300' => ! $active])>{{ $label }}</a>

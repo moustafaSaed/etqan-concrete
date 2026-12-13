@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\AccountAdjustmentController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CashAccountController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MixTypeController;
 use App\Http\Controllers\PaymentController;
@@ -51,6 +54,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('invoices', InvoiceController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
         Route::resource('payments', PaymentController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('adjustments', AccountAdjustmentController::class)->only(['create', 'store', 'edit', 'update']);
+
+        // المرحلة التانية: الخزنة والمصروفات. برضه من غير مسح
+        Route::resource('cash-accounts', CashAccountController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -64,6 +72,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/adjustments', [AccountAdjustmentController::class, 'index'])->name('adjustments.index');
+    Route::get('/cash-accounts', [CashAccountController::class, 'index'])->name('cash-accounts.index');
+    Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->name('expense-categories.index');
+    Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
 
     // 3) التقارير: للعرض بس، فمتاحة للكل
     Route::get('/customers/{customer}/statement', [ReportController::class, 'statement'])->name('customers.statement');
