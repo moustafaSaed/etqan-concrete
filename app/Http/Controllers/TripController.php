@@ -54,13 +54,22 @@ class TripController extends Controller
         return redirect()->route('trips.index')->with('success', 'اتسجّلت النقلة');
     }
 
-    public function edit(Trip $trip): View
+    public function edit(Trip $trip): View|RedirectResponse
     {
+        // النقلة اللي دخلت فاتورة متتعدّلش، عشان إجمالي الفاتورة ميبقاش غلط
+        if ($trip->invoice_id) {
+            return $this->invoicedTripRedirect($trip);
+        }
+
         return $this->form($trip);
     }
 
     public function update(Request $request, Trip $trip): RedirectResponse
     {
+        if ($trip->invoice_id) {
+            return $this->invoicedTripRedirect($trip);
+        }
+
         $data = $this->validated($request, $trip);
 
         // هنا أهم نقطة في الـ snapshot:
@@ -108,6 +117,13 @@ class TripController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    // رسالة واضحة بدل التعديل: لو عايز تعدّل النقلة، الغي الفاتورة الأول
+    private function invoicedTripRedirect(Trip $trip): RedirectResponse
+    {
+        return redirect()->route('trips.index')
+            ->with('error', "النقلة {$trip->order_number} في الفاتورة رقم {$trip->invoice_id}. عشان تعدّلها، الغي الفاتورة الأول وبعدين اعملها تاني.");
     }
 
     private function currentUnitPrice(array $data): string
