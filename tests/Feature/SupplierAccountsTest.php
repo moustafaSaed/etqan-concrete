@@ -112,7 +112,8 @@ class SupplierAccountsTest extends TestCase
         Purchase::factory()->create(['supplier_id' => $big->id]);
         $this->actingAs(User::factory()->create())
             ->get("/suppliers/{$big->id}")->assertOk()->assertSee('+ دفعة')->assertSee('تعديل');
-        $this->get('/suppliers')->assertOk()->assertSee('9,000.00');
+        // 9000 أول المدة + 1000 الشرا اللي لسه متسجّل
+        $this->get('/suppliers')->assertOk()->assertSee('10,000.00');
     }
 
     public function test_owner_cannot_add_supplier_payment(): void
