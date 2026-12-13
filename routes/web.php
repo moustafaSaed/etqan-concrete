@@ -10,6 +10,7 @@ use App\Http\Controllers\MixTypeController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\TruckController;
 use Illuminate\Support\Facades\Route;
@@ -63,4 +64,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
     Route::get('/adjustments', [AccountAdjustmentController::class, 'index'])->name('adjustments.index');
+
+    // 3) التقارير: للعرض بس، فمتاحة للكل
+    Route::get('/customers/{customer}/statement', [ReportController::class, 'statement'])->name('customers.statement');
+    Route::get('/reports/debts', [ReportController::class, 'debts'])->name('reports.debts');
 });

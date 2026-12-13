@@ -8,21 +8,25 @@
                 <a href="{{ route('dashboard') }}" class="text-lg font-bold">{{ config('app.name') }}</a>
 
                 {{-- روابط الشاشات. request()->routeIs بيلوّن الرابط بتاع الصفحة اللي إحنا فيها --}}
-                <nav class="flex gap-4 text-sm">
-                    {{-- كل رابط: [اسم الـ route، الكلام اللي بيظهر]. النقلات الأول لأنها أكتر شاشة بتتفتح --}}
+                <nav class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {{-- كل رابط: [اسم الـ route، الكلام اللي بيظهر]. النقلات الأول لأنها أكتر شاشة بتتفتح
+                         Str::before بياخد أول جزء من اسم الـ route ("trips.index" ← "trips")
+                         عشان الرابط يتلوّن في أي صفحة من نفس القسم (trips.create و trips.edit كمان) --}}
                     @foreach ([
-                        'trips' => 'النقلات',
-                        'invoices' => 'الفواتير',
-                        'payments' => 'المدفوعات',
-                        'adjustments' => 'التعديلات',
-                        'customers' => 'العملاء',
-                        'projects' => 'المشاريع',
-                        'price-lists' => 'الأسعار الخاصة',
-                        'mix-types' => 'الخلطات',
-                        'trucks' => 'العربيات',
-                        'drivers' => 'السواقين',
-                    ] as $section => $label)
-                        <a href="{{ route($section.'.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs($section.'.*'), 'text-slate-300' => ! request()->routeIs($section.'.*')])>{{ $label }}</a>
+                        'trips.index' => 'النقلات',
+                        'invoices.index' => 'الفواتير',
+                        'payments.index' => 'المدفوعات',
+                        'adjustments.index' => 'التعديلات',
+                        'reports.debts' => 'المديونيات',
+                        'customers.index' => 'العملاء',
+                        'projects.index' => 'المشاريع',
+                        'price-lists.index' => 'الأسعار الخاصة',
+                        'mix-types.index' => 'الخلطات',
+                        'trucks.index' => 'العربيات',
+                        'drivers.index' => 'السواقين',
+                    ] as $route => $label)
+                        @php($active = request()->routeIs(Str::before($route, '.').'.*'))
+                        <a href="{{ route($route) }}" @class(['hover:text-white', 'text-white font-bold' => $active, 'text-slate-300' => ! $active])>{{ $label }}</a>
                     @endforeach
                 </nav>
             </div>
