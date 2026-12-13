@@ -20,4 +20,10 @@ class Customer extends Model
     {
         return $this->hasMany(Project::class);
     }
+
+    // الأسعار الخاصة بالعميل (سواء للعميل كله أو لمشروع من مشاريعه)
+    public function priceLists(): HasMany
+    {
+        return $this->hasMany(PriceList::class);
+    }
 }

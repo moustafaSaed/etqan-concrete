@@ -3,8 +3,12 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DriverController;
 use App\Http\Controllers\MixTypeController;
+use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TripController;
+use App\Http\Controllers\TruckController;
 use Illuminate\Support\Facades\Route;
 
 // ملف الـ Routes: هنا بنربط كل رابط (URL) بالكود اللي هيشتغل لما حد يفتحه
@@ -32,10 +36,21 @@ Route::middleware('auth')->group(function () {
         Route::resource('mix-types', MixTypeController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('customers', CustomerController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('projects', ProjectController::class)->only(['create', 'store', 'edit', 'update']);
+        // الأسعار الخاصة: الوحيدة اللي ليها مسح (destroy)، لأن النقلات حافظة أسعارها جواها
+        Route::resource('price-lists', PriceListController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+        Route::resource('trucks', TruckController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('drivers', DriverController::class)->only(['create', 'store', 'edit', 'update']);
+        // الرابط اللي فورم النقلة بيسأله عن السعر واقتراح المضخة. لازم قبل resource النقلات
+        Route::get('/trips/pricing', [TripController::class, 'pricing'])->name('trips.pricing');
+        Route::resource('trips', TripController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
     Route::get('/mix-types', [MixTypeController::class, 'index'])->name('mix-types.index');
     Route::resource('customers', CustomerController::class)->only(['index', 'show']);
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/price-lists', [PriceListController::class, 'index'])->name('price-lists.index');
+    Route::get('/trucks', [TruckController::class, 'index'])->name('trucks.index');
+    Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
+    Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
 });

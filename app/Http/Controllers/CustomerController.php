@@ -34,6 +34,8 @@ class CustomerController extends Controller
         return view('customers.show', [
             'customer' => $customer,
             'projects' => $customer->projects()->orderBy('name')->get(),
+            // أسعاره الخاصة: سعر العميل الأول (project_id فاضي)، وبعدين أسعار المشاريع
+            'priceLists' => $customer->priceLists()->with(['project', 'mixType'])->orderBy('project_id')->orderBy('mix_type_id')->get(),
         ]);
     }
 

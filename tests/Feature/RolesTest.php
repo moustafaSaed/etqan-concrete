@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Driver;
 use App\Models\MixType;
+use App\Models\PriceList;
 use App\Models\Project;
+use App\Models\Trip;
+use App\Models\Truck;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -44,6 +48,10 @@ class RolesTest extends TestCase
     {
         MixType::factory()->create();   // رقم 1
         Project::factory()->create();   // بيعمل عميل رقم 1 ومشروع رقم 1
+        PriceList::factory()->create(); // سعر خاص رقم 1
+        Truck::factory()->create();     // عربية رقم 1
+        Driver::factory()->create();    // سواق رقم 1
+        Trip::factory()->create();      // نقلة رقم 1
 
         $this->actingAs(User::factory()->owner()->create())
             ->call($method, $url, ['name' => 'أي حاجة'])
@@ -65,6 +73,24 @@ class RolesTest extends TestCase
             'حفظ مشروع' => ['POST', '/projects'],
             'فورم تعديل مشروع' => ['GET', '/projects/1/edit'],
             'تعديل مشروع' => ['PUT', '/projects/1'],
+            'فورم سعر خاص جديد' => ['GET', '/price-lists/create'],
+            'حفظ سعر خاص' => ['POST', '/price-lists'],
+            'فورم تعديل سعر خاص' => ['GET', '/price-lists/1/edit'],
+            'تعديل سعر خاص' => ['PUT', '/price-lists/1'],
+            'مسح سعر خاص' => ['DELETE', '/price-lists/1'],
+            'فورم عربية جديدة' => ['GET', '/trucks/create'],
+            'حفظ عربية' => ['POST', '/trucks'],
+            'فورم تعديل عربية' => ['GET', '/trucks/1/edit'],
+            'تعديل عربية' => ['PUT', '/trucks/1'],
+            'فورم سواق جديد' => ['GET', '/drivers/create'],
+            'حفظ سواق' => ['POST', '/drivers'],
+            'فورم تعديل سواق' => ['GET', '/drivers/1/edit'],
+            'تعديل سواق' => ['PUT', '/drivers/1'],
+            'فورم نقلة جديدة' => ['GET', '/trips/create'],
+            'حساب سعر النقلة' => ['GET', '/trips/pricing'],
+            'حفظ نقلة' => ['POST', '/trips'],
+            'فورم تعديل نقلة' => ['GET', '/trips/1/edit'],
+            'تعديل نقلة' => ['PUT', '/trips/1'],
         ];
     }
 }

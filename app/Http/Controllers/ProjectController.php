@@ -54,6 +54,10 @@ class ProjectController extends Controller
     {
         $project->update($this->validated($request, $project));
 
+        // لو المشروع اتنقل لعميل تاني، أسعاره الخاصة تتنقل معاه للعميل الجديد
+        // عشان قايمة الأسعار متعرضش المشروع تحت عميله القديم
+        $project->priceLists()->update(['customer_id' => $project->customer_id]);
+
         return redirect()->route('customers.show', $project->customer_id)->with('success', 'اتعدّل المشروع');
     }
 

@@ -64,5 +64,39 @@
         </table>
     </div>
 
+    <div class="mb-2 mt-8 flex items-center justify-between">
+        <h2 class="text-xl font-bold">الأسعار الخاصة</h2>
+        @can('edit-data')
+            <a href="{{ route('price-lists.create', ['customer_id' => $customer->id]) }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ سعر خاص</a>
+        @endcan
+    </div>
+
+    <div class="overflow-x-auto rounded-lg bg-white shadow">
+        <table class="w-full text-right">
+            <thead class="bg-slate-50 text-sm text-slate-500">
+                <tr>
+                    <th class="p-3">المشروع</th>
+                    <th class="p-3">الخلطة</th>
+                    <th class="p-3">سعر المتر</th>
+                    @can('edit-data') <th class="p-3"></th> @endcan
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($priceLists as $priceList)
+                    <tr class="border-t border-slate-200">
+                        <td class="p-3">{{ $priceList->project?->name ?? 'كل المشاريع' }}</td>
+                        <td class="p-3">{{ $priceList->mixType->name }}</td>
+                        <td class="p-3 font-medium">{{ number_format($priceList->price, 2) }} ج</td>
+                        @can('edit-data')
+                            <td class="p-3"><a href="{{ route('price-lists.edit', $priceList) }}" class="text-blue-700 hover:underline">تعديل</a></td>
+                        @endcan
+                    </tr>
+                @empty
+                    <tr><td colspan="4" class="p-6 text-center text-slate-500">مفيش أسعار خاصة. نقلاته بتاخد السعر العام للخلطة.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
     {{-- هنا هيتضاف كشف حساب العميل في PR التقارير --}}
 @endsection
