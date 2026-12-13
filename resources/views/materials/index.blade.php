@@ -17,7 +17,7 @@
                 <tr>
                     <th class="p-3">الخامة</th>
                     <th class="p-3">الوحدة</th>
-                    <th class="p-3">رصيد أول المدة</th>
+                    <th class="p-3">الرصيد دلوقتي</th>
                     <th class="p-3">حد الطلب</th>
                     <th class="p-3">الحالة</th>
                     @can('edit-data') <th class="p-3"></th> @endcan
@@ -26,9 +26,12 @@
             <tbody>
                 @forelse ($materials as $material)
                     <tr class="border-t border-slate-200">
-                        <td class="p-3 font-medium">{{ $material->name }}</td>
+                        <td class="p-3 font-medium"><a href="{{ route('materials.show', $material) }}" class="text-blue-700 hover:underline">{{ $material->name }}</a></td>
                         <td class="p-3">{{ $material->unit->label() }}</td>
-                        <td class="p-3">{{ $material->opening_stock + 0 }}</td>
+                        {{-- الرصيد بالأحمر لو نزل عن حد الطلب أو بقى بالسالب --}}
+                        @php($current = $stock[$material->id] ?? '0.000')
+                        @php($isLow = $current < 0 || ($material->reorder_level !== null && $current <= $material->reorder_level))
+                        <td dir="ltr" @class(['p-3 text-right font-medium', 'text-red-700' => $isLow])>{{ $current + 0 }}</td>
                         <td class="p-3">{{ $material->reorder_level !== null ? $material->reorder_level + 0 : '—' }}</td>
                         <td class="p-3">
                             @if ($material->is_active)

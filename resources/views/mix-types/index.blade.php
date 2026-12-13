@@ -19,7 +19,7 @@
                     <th class="p-3">الخلطة</th>
                     <th class="p-3">السعر العام للمتر</th>
                     <th class="p-3">الحالة</th>
-                    @can('edit-data') <th class="p-3"></th> @endcan
+                    <th class="p-3"></th>
                 </tr>
             </thead>
             <tbody>
@@ -36,9 +36,13 @@
                                 <span class="rounded bg-slate-200 px-2 py-0.5 text-sm text-slate-600">موقوفة</span>
                             @endif
                         </td>
-                        @can('edit-data')
-                            <td class="p-3"><a href="{{ route('mix-types.edit', $mixType) }}" class="text-blue-700 hover:underline">تعديل</a></td>
-                        @endcan
+                        <td class="flex gap-3 p-3">
+                            {{-- الوصفة: كام من كل خامة في المتر. المالك بيشوفها بس --}}
+                            <a href="{{ route('mix-types.recipe.edit', $mixType) }}" class="text-blue-700 hover:underline">الوصفة</a>
+                            @can('edit-data')
+                                <a href="{{ route('mix-types.edit', $mixType) }}" class="text-blue-700 hover:underline">تعديل</a>
+                            @endcan
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="4" class="p-6 text-center text-slate-500">مفيش خلطات لسه.</td></tr>

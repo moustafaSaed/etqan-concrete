@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CashAccountType;
 use App\Enums\PaymentMethod;
 use App\Models\CashAccount;
 use App\Models\Supplier;
@@ -46,7 +47,7 @@ class SupplierPaymentController extends Controller
             'payment_date' => today(),
             'method' => PaymentMethod::Cash,
             // أغلب الدفع كاش من الخزنة الرئيسية (أول خزنة كاش شغالة)
-            'cash_account_id' => CashAccount::active()->where('type', 'cash')->orderBy('id')->value('id'),
+            'cash_account_id' => CashAccount::active()->where('type', CashAccountType::Cash)->orderBy('id')->value('id'),
         ]));
     }
 

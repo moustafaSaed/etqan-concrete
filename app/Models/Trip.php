@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // نقلة خرسانة لمشروع
 // unit_price و total بيتحسبوا في الكنترولر وقت الحفظ، إلا لو مدخل البيانات اختار "سعر يدوي"
@@ -65,5 +66,11 @@ class Trip extends Model
     public function driver(): BelongsTo
     {
         return $this->belongsTo(Driver::class);
+    }
+
+    // الخامات اللي النقلة دي استهلكتها (بتتحسب من وصفة الخلطة وقت الحفظ)
+    public function consumptions(): HasMany
+    {
+        return $this->hasMany(MaterialConsumption::class);
     }
 }

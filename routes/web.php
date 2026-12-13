@@ -12,12 +12,14 @@ use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MixRecipeController;
 use App\Http\Controllers\MixTypeController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierPaymentController;
 use App\Http\Controllers\TripController;
@@ -73,10 +75,14 @@ Route::middleware('auth')->group(function () {
         Route::resource('suppliers', SupplierController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('purchases', PurchaseController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('supplier-payments', SupplierPaymentController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('stock-adjustments', StockAdjustmentController::class)->only(['create', 'store', 'edit', 'update']);
+        // حفظ وصفة الخلطة (صفحة الوصفة نفسها متاحة للكل تحت، والمالك بيشوفها من غير زرار حفظ)
+        Route::put('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'update'])->name('mix-types.recipe.update');
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
     Route::get('/mix-types', [MixTypeController::class, 'index'])->name('mix-types.index');
+    Route::get('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'edit'])->name('mix-types.recipe.edit');
     Route::resource('customers', CustomerController::class)->only(['index', 'show']);
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/price-lists', [PriceListController::class, 'index'])->name('price-lists.index');
@@ -92,7 +98,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/cash-transfers', [CashTransferController::class, 'index'])->name('cash-transfers.index');
     Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->name('expense-categories.index');
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
-    Route::get('/materials', [MaterialController::class, 'index'])->name('materials.index');
+    // index + show (كارت الخامة)
+    Route::resource('materials', MaterialController::class)->only(['index', 'show']);
+    Route::get('/stock-adjustments', [StockAdjustmentController::class, 'index'])->name('stock-adjustments.index');
     // index + show (كشف حساب المورد)
     Route::resource('suppliers', SupplierController::class)->only(['index', 'show']);
     Route::get('/supplier-payments', [SupplierPaymentController::class, 'index'])->name('supplier-payments.index');
@@ -103,4 +111,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/debts', [ReportController::class, 'debts'])->name('reports.debts');
     Route::get('/reports/cash-daily', [ReportController::class, 'cashDaily'])->name('reports.cash-daily');
     Route::get('/reports/supplier-debts', [ReportController::class, 'supplierDebts'])->name('reports.supplier-debts');
+    Route::get('/reports/stock', [ReportController::class, 'stock'])->name('reports.stock');
 });
