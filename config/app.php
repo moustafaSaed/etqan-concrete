@@ -78,7 +78,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'ar'), // لغة البرنامج عربي، فرسايل الأخطاء بتيجي من lang/ar
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

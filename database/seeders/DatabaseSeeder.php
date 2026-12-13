@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\MixType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -24,5 +25,10 @@ class DatabaseSeeder extends Seeder
             'role' => UserRole::Owner,
             'password' => 'password', // ⚠️ غيّرها بعد أول دخول
         ]);
+
+        // الخلطات المشهورة. الأسعار دي أمثلة للتجربة بس، عدّلها من شاشة الخلطات
+        foreach (['250' => 1500, '300' => 1600, '350' => 1700] as $name => $price) {
+            MixType::firstOrCreate(['name' => $name], ['default_price' => $price]);
+        }
     }
 }
