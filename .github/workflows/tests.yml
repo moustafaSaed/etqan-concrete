@@ -1,0 +1,27 @@
+# GitHub Actions: مع كل PR أو push، GitHub بيشغّل التيستات لوحده على سيرفر عنده
+# ولو فيه تيست فشل، هتشوف علامة ❌ حمرا على الـ PR قبل ما تدمجه
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: تسطيب المكتبات
+        run: composer install --no-interaction --prefer-dist
+
+      - name: تجهيز ملف الإعدادات
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: تشغيل التيستات
+        run: php artisan test
