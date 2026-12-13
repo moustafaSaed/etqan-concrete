@@ -26,6 +26,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StockAdjustmentController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierPaymentController;
+use App\Http\Controllers\SyncController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\TruckController;
 use Illuminate\Support\Facades\Route;
@@ -91,6 +92,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('payroll-entries', PayrollEntryController::class)->only(['create', 'store', 'edit', 'update']);
         // المسير ليه إلغاء (destroy)، لأن إلغاءه بيرجّع الحركات مفتوحة والفلوس للخزنة من غير ما يضيع حاجة
         Route::resource('payroll-runs', PayrollRunController::class)->only(['store', 'destroy']);
+        // زرار "زامن دلوقتي"
+        Route::post('/sync', [SyncController::class, 'store'])->name('sync.store');
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -133,4 +136,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/supplier-debts', [ReportController::class, 'supplierDebts'])->name('reports.supplier-debts');
     Route::get('/reports/stock', [ReportController::class, 'stock'])->name('reports.stock');
     Route::get('/reports/fleet', [ReportController::class, 'fleet'])->name('reports.fleet');
+
+    // 4) حالة المزامنة مع السيرفر المركزي
+    Route::get('/sync', [SyncController::class, 'index'])->name('sync.index');
 });
