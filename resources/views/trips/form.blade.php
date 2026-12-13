@@ -139,6 +139,15 @@
                 </div>
             </div>
 
+            <div>
+                <label for="operating_hours" class="mb-1 block text-sm font-medium">ساعات التشغيل <span class="text-slate-400">(اختياري)</span></label>
+                <input id="operating_hours" name="operating_hours" type="number" step="0.25" min="0" max="24"
+                       value="{{ old('operating_hours', $trip->operating_hours) }}" placeholder="مثلًا 2.5"
+                       class="w-full rounded border border-slate-300 px-3 py-2">
+                <p class="mt-1 text-xs text-slate-500">من خروج العربية لحد ما رجعت. بيستخدم في حساب استهلاك السولار في الساعة.</p>
+                @include('partials.field-error', ['field' => 'operating_hours'])
+            </div>
+
             <div class="rounded border border-slate-200 p-3">
                 <label class="flex items-center gap-2 font-medium">
                     <input type="checkbox" id="has_pump" name="has_pump" value="1" @checked($errors->any() ? old('has_pump') : $trip->has_pump)>

@@ -6,12 +6,14 @@ namespace App\Enums;
 enum SupplierMovementKind: string
 {
     case Purchase = 'purchase'; // شرا: بيزوّد اللي علينا
+    case Fuel = 'fuel';         // سولار آجل: بيزوّد اللي علينا
     case Payment = 'payment';   // دفعة: بتقلّل اللي علينا
 
     public function label(): string
     {
         return match ($this) {
             self::Purchase => 'شرا',
+            self::Fuel => 'سولار',
             self::Payment => 'دفعة',
         };
     }
@@ -21,7 +23,8 @@ enum SupplierMovementKind: string
     {
         return match ($this) {
             self::Purchase => 1,
-            self::Payment => 2,
+            self::Fuel => 2,
+            self::Payment => 3,
         };
     }
 }

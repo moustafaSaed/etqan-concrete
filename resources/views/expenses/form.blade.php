@@ -64,6 +64,17 @@
             </div>
 
             <div>
+                <label for="truck_id" class="mb-1 block text-sm font-medium">على عربية <span class="text-slate-400">(اختياري: للصيانة وقطع الغيار)</span></label>
+                <select id="truck_id" name="truck_id" class="w-full rounded border border-slate-300 px-3 py-2">
+                    <option value="">— مش على عربية —</option>
+                    @foreach ($trucks as $truck)
+                        <option value="{{ $truck->id }}" @selected(old('truck_id', $expense->truck_id) == $truck->id)>{{ $truck->label() }}</option>
+                    @endforeach
+                </select>
+                @include('partials.field-error', ['field' => 'truck_id'])
+            </div>
+
+            <div>
                 <label for="paid_to" class="mb-1 block text-sm font-medium">اتدفع لمين <span class="text-slate-400">(اختياري)</span></label>
                 <input id="paid_to" name="paid_to" type="text" value="{{ old('paid_to', $expense->paid_to) }}"
                        class="w-full rounded border border-slate-300 px-3 py-2">

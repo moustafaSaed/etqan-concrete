@@ -7,9 +7,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-// عربية (خلاط). مبدئي لحد مرحلة الأسطول
-#[Fillable(['plate_number', 'code', 'is_active'])]
+// عربية (خلاط): نقلاتها وسولارها وصيانتها بتظهر في تقرير الأسطول
+#[Fillable(['plate_number', 'code', 'capacity_m3', 'is_active', 'notes'])]
 class Truck extends Model
 {
     /** @use HasFactory<TruckFactory> */
@@ -17,7 +18,10 @@ class Truck extends Model
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return [
+            'capacity_m3' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
     }
 
     // العربيات الشغالة بس، عشان الموقوفة متظهرش في فورم النقلة
@@ -30,5 +34,15 @@ class Truck extends Model
     public function label(): string
     {
         return $this->code ? "{$this->code} ({$this->plate_number})" : $this->plate_number;
+    }
+
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
+    }
+
+    public function fuelFills(): HasMany
+    {
+        return $this->hasMany(FuelFill::class);
     }
 }

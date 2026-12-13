@@ -10,6 +10,7 @@ enum CashMovementKind: string
     case TransferIn = 'transfer_in';           // تحويل جاي من خزنة تانية
     case Expense = 'expense';                  // مصروف: منصرف
     case SupplierPayment = 'supplier_payment'; // دفعة لمورد: منصرف
+    case Fuel = 'fuel';                        // سولار اتدفع كاش: منصرف
     case ManualOut = 'manual_out';             // منصرف يدوي (سحب مثلًا)
     case TransferOut = 'transfer_out';         // تحويل رايح لخزنة تانية
 
@@ -21,6 +22,7 @@ enum CashMovementKind: string
             self::TransferIn => 'تحويل وارد',
             self::Expense => 'مصروف',
             self::SupplierPayment => 'دفعة مورد',
+            self::Fuel => 'سولار',
             self::ManualOut => 'منصرف',
             self::TransferOut => 'تحويل صادر',
         };
@@ -36,8 +38,9 @@ enum CashMovementKind: string
             self::TransferIn => 3,
             self::Expense => 4,
             self::SupplierPayment => 5,
-            self::ManualOut => 6,
-            self::TransferOut => 7,
+            self::Fuel => 6,
+            self::ManualOut => 7,
+            self::TransferOut => 8,
         };
     }
 }

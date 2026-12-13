@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\FuelFillController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MixRecipeController;
@@ -77,6 +78,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('supplier-payments', SupplierPaymentController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('stock-adjustments', StockAdjustmentController::class)->only(['create', 'store', 'edit', 'update']);
         // حفظ وصفة الخلطة (صفحة الوصفة نفسها متاحة للكل تحت، والمالك بيشوفها من غير زرار حفظ)
+        // المرحلة الرابعة: الأسطول
+        Route::resource('fuel-fills', FuelFillController::class)->only(['create', 'store', 'edit', 'update']);
         Route::put('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'update'])->name('mix-types.recipe.update');
     });
 
@@ -88,6 +91,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/price-lists', [PriceListController::class, 'index'])->name('price-lists.index');
     Route::get('/trucks', [TruckController::class, 'index'])->name('trucks.index');
     Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
+    Route::get('/fuel-fills', [FuelFillController::class, 'index'])->name('fuel-fills.index');
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');

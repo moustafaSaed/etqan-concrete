@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// شاشات العربيات (مبدئي). مفيش مسح: العربية عليها نقلات، فبنوقفها بدل المسح
+// شاشات العربيات. مفيش مسح: العربية عليها نقلات، فبنوقفها بدل المسح
 class TruckController extends Controller
 {
     public function index(): View
@@ -45,6 +45,9 @@ class TruckController extends Controller
         $data = $request->validate([
             'plate_number' => ['required', 'string', 'max:50', Rule::unique('trucks')->ignore($truck)],
             'code' => ['nullable', 'string', 'max:50'],
+            // سعة العربية بالمتر المكعب (اختياري)
+            'capacity_m3' => ['nullable', 'numeric', 'decimal:0,2', 'min:0.5', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
         // checkbox مش متعلّم عليه = المتصفح مش بيبعته = false

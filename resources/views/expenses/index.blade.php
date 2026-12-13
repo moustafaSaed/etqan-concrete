@@ -76,6 +76,7 @@
                         <td class="p-3">
                             {{ $expense->description }}
                             @if ($expense->paid_to) <div class="text-slate-500">لـ {{ $expense->paid_to }}</div> @endif
+                            @if ($expense->truck) <div class="text-slate-500">🚚 {{ $expense->truck->label() }}</div> @endif
                         </td>
                         <td class="p-3 font-medium">{{ number_format($expense->amount, 2) }}</td>
                         <td class="p-3">{{ $expense->cashAccount->name }}</td>

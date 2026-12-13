@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CashAccount;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Models\Truck;
 use App\Support\AccountStatement;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
@@ -45,7 +46,7 @@ class ExpenseController extends Controller
         uasort($byCategory, fn ($a, $b) => $b->compareTo($a));
 
         $expenses = $query
-            ->with(['category', 'cashAccount'])
+            ->with(['category', 'cashAccount', 'truck'])
             ->orderByDesc('expense_date')
             ->orderByDesc('id')
             ->paginate(50)
@@ -96,6 +97,7 @@ class ExpenseController extends Controller
             // الشغالين بس، بالإضافة للي المصروف ده عليه (لو اتوقف بعد ما اتسجّل)
             'categories' => ExpenseCategory::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $expense->expense_category_id))->orderBy('name')->get(),
             'accounts' => CashAccount::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $expense->cash_account_id))->orderBy('name')->get(),
+            'trucks' => Truck::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $expense->truck_id))->orderBy('code')->orderBy('plate_number')->get(),
         ]);
     }
 
@@ -108,6 +110,9 @@ class ExpenseController extends Controller
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $expense?->expense_category_id))],
             'cash_account_id' => ['required', 'integer', Rule::exists('cash_accounts', 'id')
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $expense?->cash_account_id))],
+            // العربية (اختياري): لو المصروف صيانة لعربية، بيتحسب في تكلفتها في تقرير الأسطول
+            'truck_id' => ['nullable', 'integer', Rule::exists('trucks', 'id')
+                ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $expense?->truck_id))],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999'],
             'paid_to' => ['nullable', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:255'],
