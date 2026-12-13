@@ -26,6 +26,19 @@
             @include('partials.field-error', ['field' => 'code'])
         </div>
 
+        <div>
+            <label for="capacity_m3" class="mb-1 block text-sm font-medium">السعة (م³) <span class="text-slate-400">(اختياري)</span></label>
+            <input id="capacity_m3" name="capacity_m3" type="number" step="0.01" min="0.5" value="{{ old('capacity_m3', $truck->capacity_m3) }}" placeholder="مثلًا 9"
+                   class="w-full rounded border border-slate-300 px-3 py-2">
+            @include('partials.field-error', ['field' => 'capacity_m3'])
+        </div>
+
+        <div>
+            <label for="notes" class="mb-1 block text-sm font-medium">ملاحظات <span class="text-slate-400">(اختياري)</span></label>
+            <textarea id="notes" name="notes" rows="2" class="w-full rounded border border-slate-300 px-3 py-2">{{ old('notes', $truck->notes) }}</textarea>
+            @include('partials.field-error', ['field' => 'notes'])
+        </div>
+
         <label class="flex items-center gap-2">
             <input type="checkbox" name="is_active" value="1" @checked($errors->any() ? old('is_active') : $truck->is_active)>
             شغالة (تظهر في النقلات الجديدة)

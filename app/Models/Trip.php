@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 // unit_price و total بيتحسبوا في الكنترولر وقت الحفظ، إلا لو مدخل البيانات اختار "سعر يدوي"
 #[Fillable([
     'order_number', 'trip_date', 'project_id', 'mix_type_id', 'quantity',
-    'unit_price', 'price_is_manual', 'total', 'truck_id', 'driver_id', 'has_pump', 'pump_price', 'notes',
+    'unit_price', 'price_is_manual', 'total', 'truck_id', 'driver_id', 'operating_hours', 'has_pump', 'pump_price', 'notes',
 ])]
 class Trip extends Model
 {
@@ -31,6 +31,7 @@ class Trip extends Model
             'total' => 'decimal:2',
             'has_pump' => 'boolean',
             'pump_price' => 'decimal:2',
+            'operating_hours' => 'decimal:2',
         ];
     }
 

@@ -183,6 +183,8 @@ class TripController extends Controller
             'quantity' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:999999.99'],
             'truck_id' => ['required', 'integer', 'exists:trucks,id'],
             'driver_id' => ['required', 'integer', 'exists:drivers,id'],
+            // ساعات تشغيل العربية في النقلة (اختياري)، بحد أقصى 24 ساعة
+            'operating_hours' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:24'],
             'has_pump' => ['boolean'],
             // required_if = سعر المضخة مطلوب بس لو "فيه مضخة" متعلّم عليها
             'pump_price' => ['nullable', 'required_if:has_pump,1', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999'],

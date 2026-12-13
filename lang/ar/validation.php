@@ -85,5 +85,10 @@ return [
         'supplier_id' => 'المورد',
         'material_id' => 'الخامة',
         'quantity_per_m3' => 'الكمية لكل متر',
+        'capacity_m3' => 'السعة',
+        'operating_hours' => 'ساعات التشغيل',
+        'fill_date' => 'التاريخ',
+        'liters' => 'اللترات',
+        'price_per_liter' => 'سعر اللتر',
     ],
 ];

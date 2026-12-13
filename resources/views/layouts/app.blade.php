@@ -36,6 +36,7 @@
                             'stock-adjustments.index' => 'تسويات الجرد',
                         ],
                         'الأسطول' => [
+                            'fuel-fills.index' => 'السولار',
                             'trucks.index' => 'العربيات',
                             'drivers.index' => 'السواقين',
                         ],

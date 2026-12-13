@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\SupplierMovementKind;
+use App\Models\FuelFill;
 use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
@@ -11,7 +12,7 @@ use Brick\Math\BigDecimal;
 // حسابات الموردين كلها في مكان واحد
 //
 // القاعدة:
-// اللي علينا للمورد = رصيد أول المدة + المشتريات − الدفعات
+// اللي علينا للمورد = رصيد أول المدة + المشتريات + السولار الآجل − الدفعات
 //
 // زي كشف حساب العميل بالظبط بس بالعكس: موجب = علينا للمورد
 // والرصيد مش متخزّن، بيتحسب كل مرة من الحركات
@@ -95,6 +96,11 @@ class SupplierStatement
             $balances[$purchase->supplier_id] = $balances[$purchase->supplier_id]->plus($purchase->total);
         }
 
+        // السولار الآجل (اللي متدفعش كاش)
+        foreach (FuelFill::whereNotNull('supplier_id')->select('supplier_id', 'total')->cursor() as $fill) {
+            $balances[$fill->supplier_id] = $balances[$fill->supplier_id]->plus($fill->total);
+        }
+
         foreach (SupplierPayment::select('supplier_id', 'amount')->cursor() as $payment) {
             $balances[$payment->supplier_id] = $balances[$payment->supplier_id]->minus($payment->amount);
         }
@@ -122,7 +128,18 @@ class SupplierStatement
             ];
         }
 
-        // 2) الدفعات: بتقلّل اللي علينا
+        // 2) السولار الآجل: بيزوّد اللي علينا
+        foreach (FuelFill::with('truck')->where('supplier_id', $supplier->id)->get() as $fill) {
+            $movements[] = [
+                'date' => $fill->fill_date,
+                'kind' => SupplierMovementKind::Fuel,
+                'model' => $fill,
+                'description' => "{$fill->truck->label()}: {$fill->liters} لتر × {$fill->price_per_liter}",
+                'effect' => (string) BigDecimal::of($fill->total),
+            ];
+        }
+
+        // 3) الدفعات: بتقلّل اللي علينا
         foreach (SupplierPayment::with('cashAccount')->where('supplier_id', $supplier->id)->get() as $payment) {
             $movements[] = [
                 'date' => $payment->payment_date,

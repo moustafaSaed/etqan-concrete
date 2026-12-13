@@ -17,6 +17,7 @@
                 <tr>
                     <th class="p-3">الكود</th>
                     <th class="p-3">رقم اللوحة</th>
+                    <th class="p-3">السعة</th>
                     <th class="p-3">الحالة</th>
                     @can('edit-data') <th class="p-3"></th> @endcan
                 </tr>
@@ -26,6 +27,7 @@
                     <tr class="border-t border-slate-200">
                         <td class="p-3 font-medium">{{ $truck->code ?: '—' }}</td>
                         <td class="p-3">{{ $truck->plate_number }}</td>
+                        <td class="p-3">{{ $truck->capacity_m3 !== null ? ($truck->capacity_m3 + 0).' م³' : '—' }}</td>
                         <td class="p-3">
                             @if ($truck->is_active)
                                 <span class="rounded bg-green-100 px-2 py-0.5 text-sm text-green-800">شغالة</span>
@@ -38,7 +40,7 @@
                         @endcan
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="p-6 text-center text-slate-500">مفيش عربيات لسه.</td></tr>
+                    <tr><td colspan="5" class="p-6 text-center text-slate-500">مفيش عربيات لسه.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -41,7 +41,7 @@
                     <th class="p-2">التاريخ</th>
                     <th class="p-2">الحركة</th>
                     <th class="p-2">البيان</th>
-                    <th class="p-2">علينا (شرا)</th>
+                    <th class="p-2">علينا</th>
                     <th class="p-2">دفعنا</th>
                     <th class="p-2">الرصيد</th>
                     @can('edit-data') <th class="p-2 print:hidden"></th> @endcan
@@ -66,7 +66,11 @@
                         @can('edit-data')
                             <td class="p-2 print:hidden">
                                 {{-- رابط التعديل حسب نوع الحركة --}}
-                                <a href="{{ $entry['kind'] === \App\Enums\SupplierMovementKind::Purchase ? route('purchases.edit', $entry['model']) : route('supplier-payments.edit', $entry['model']) }}"
+                                <a href="{{ match ($entry['kind']) {
+                                    \App\Enums\SupplierMovementKind::Purchase => route('purchases.edit', $entry['model']),
+                                    \App\Enums\SupplierMovementKind::Fuel => route('fuel-fills.edit', $entry['model']),
+                                    \App\Enums\SupplierMovementKind::Payment => route('supplier-payments.edit', $entry['model']),
+                                } }}"
                                    class="text-blue-700 hover:underline">تعديل</a>
                             </td>
                         @endcan
