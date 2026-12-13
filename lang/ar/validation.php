@@ -11,6 +11,8 @@ return [
     'boolean' => 'خانة :attribute لازم تكون آه أو لأ.',
     'unique' => ':attribute ده موجود قبل كده.',
     'exists' => ':attribute ده مش موجود.',
+    'date' => 'خانة :attribute لازم تكون تاريخ صحيح.',
+    'required_if' => 'خانة :attribute مطلوبة.',
     // بنستخدمها للفلوس بس (decimal:0,2)، فالرسالة مكتوبة على كده
     'decimal' => 'خانة :attribute متاخدش أكتر من رقمين بعد العلامة (القروش).',
     'max' => [
@@ -33,5 +35,19 @@ return [
         'notes' => 'الملاحظات',
         'customer_id' => 'العميل',
         'location' => 'الموقع',
+        'project_id' => 'المشروع',
+        'mix_type_id' => 'الخلطة',
+        'price' => 'سعر المتر',
+        'plate_number' => 'رقم اللوحة',
+        'code' => 'الكود',
+        'order_number' => 'رقم الأمر',
+        'trip_date' => 'التاريخ',
+        'quantity' => 'الكمية',
+        'truck_id' => 'العربية',
+        'driver_id' => 'السواق',
+        'has_pump' => 'فيه مضخة',
+        'pump_price' => 'سعر المضخة',
+        'unit_price' => 'سعر المتر اليدوي',
+        'price_is_manual' => 'سعر يدوي',
     ],
 ];

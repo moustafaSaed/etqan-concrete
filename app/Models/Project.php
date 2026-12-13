@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // مشروع تبع عميل (مكان بنصب فيه خرسانة)
 #[Fillable(['customer_id', 'name', 'location', 'notes'])]
@@ -19,5 +20,17 @@ class Project extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    // الأسعار الخاصة بالمشروع ده بالذات
+    public function priceLists(): HasMany
+    {
+        return $this->hasMany(PriceList::class);
+    }
+
+    // نقلات المشروع. $project->trips
+    public function trips(): HasMany
+    {
+        return $this->hasMany(Trip::class);
     }
 }

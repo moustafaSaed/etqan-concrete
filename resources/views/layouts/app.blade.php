@@ -9,9 +9,18 @@
 
                 {{-- روابط الشاشات. request()->routeIs بيلوّن الرابط بتاع الصفحة اللي إحنا فيها --}}
                 <nav class="flex gap-4 text-sm">
-                    <a href="{{ route('customers.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs('customers.*'), 'text-slate-300' => ! request()->routeIs('customers.*')])>العملاء</a>
-                    <a href="{{ route('projects.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs('projects.*'), 'text-slate-300' => ! request()->routeIs('projects.*')])>المشاريع</a>
-                    <a href="{{ route('mix-types.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs('mix-types.*'), 'text-slate-300' => ! request()->routeIs('mix-types.*')])>الخلطات</a>
+                    {{-- كل رابط: [اسم الـ route، الكلام اللي بيظهر]. النقلات الأول لأنها أكتر شاشة بتتفتح --}}
+                    @foreach ([
+                        'trips' => 'النقلات',
+                        'customers' => 'العملاء',
+                        'projects' => 'المشاريع',
+                        'price-lists' => 'الأسعار الخاصة',
+                        'mix-types' => 'الخلطات',
+                        'trucks' => 'العربيات',
+                        'drivers' => 'السواقين',
+                    ] as $section => $label)
+                        <a href="{{ route($section.'.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs($section.'.*'), 'text-slate-300' => ! request()->routeIs($section.'.*')])>{{ $label }}</a>
+                    @endforeach
                 </nav>
             </div>
 
