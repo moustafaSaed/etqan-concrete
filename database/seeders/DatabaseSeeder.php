@@ -3,7 +3,9 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Enums\MaterialUnit;
 use App\Models\ExpenseCategory;
+use App\Models\Material;
 use App\Models\MixType;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -35,6 +37,11 @@ class DatabaseSeeder extends Seeder
         // بنود مصروفات مشهورة عشان تبدأ بيها. تقدر تزوّد أو توقف من شاشة بنود المصروفات
         foreach (['كهربا', 'مية', 'صيانة', 'بوفيه وضيافة', 'إيجار', 'أدوات مكتبية', 'نثريات'] as $name) {
             ExpenseCategory::firstOrCreate(['name' => $name]);
+        }
+
+        // الخامات الأساسية لأي محطة خرسانة، بوحدتها المشهورة
+        foreach (['أسمنت' => MaterialUnit::Ton, 'رمل' => MaterialUnit::CubicMeter, 'سن' => MaterialUnit::CubicMeter, 'إضافات' => MaterialUnit::Liter] as $name => $unit) {
+            Material::firstOrCreate(['name' => $name], ['unit' => $unit]);
         }
     }
 }

@@ -11,11 +11,14 @@ use App\Http\Controllers\DriverController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MixTypeController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TripController;
 use App\Http\Controllers\TruckController;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +66,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('expenses', ExpenseController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('cash-transactions', CashTransactionController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('cash-transfers', CashTransferController::class)->only(['create', 'store', 'edit', 'update']);
+
+        // المرحلة التالتة: الخامات والموردين. برضه من غير مسح
+        Route::resource('materials', MaterialController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('suppliers', SupplierController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('purchases', PurchaseController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -82,6 +90,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/cash-transfers', [CashTransferController::class, 'index'])->name('cash-transfers.index');
     Route::get('/expense-categories', [ExpenseCategoryController::class, 'index'])->name('expense-categories.index');
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    Route::get('/materials', [MaterialController::class, 'index'])->name('materials.index');
+    Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
+    Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
 
     // 3) التقارير: للعرض بس، فمتاحة للكل
     Route::get('/customers/{customer}/statement', [ReportController::class, 'statement'])->name('customers.statement');
