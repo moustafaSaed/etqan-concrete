@@ -1,0 +1,15 @@
+<?php
+
+use App\Http\Controllers\Api\SyncController;
+use Illuminate\Support\Facades\Route;
+
+// روابط الـ API: بيكلّمها برنامج (المحطة) مش إنسان من المتصفح
+// كلها بتبدأ بـ /api تلقائي، ومن غير session ولا CSRF (المحطة بتتعرّف بالمفتاح)
+
+// mode:central = الروابط دي على السيرفر المركزي بس
+// throttle:600,1 = أقصى 600 طلب في الدقيقة لكل جهاز: كفاية لمزامنة أول مرة (كل البيانات)،
+// وبيحمي السيرفر لو حد بيبعت طلبات كتير
+Route::middleware(['mode:central', 'throttle:600,1'])->prefix('sync')->group(function () {
+    Route::post('/push', [SyncController::class, 'push'])->name('api.sync.push');
+    Route::post('/finish', [SyncController::class, 'finish'])->name('api.sync.finish');
+});
