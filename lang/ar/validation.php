@@ -78,5 +78,11 @@ return [
         'transfer_date' => 'التاريخ',
         'from_account_id' => 'من خزنة',
         'to_account_id' => 'إلى خزنة',
+        'unit' => 'الوحدة',
+        'opening_stock' => 'رصيد أول المدة',
+        'reorder_level' => 'حد الطلب',
+        'purchase_date' => 'التاريخ',
+        'supplier_id' => 'المورد',
+        'material_id' => 'الخامة',
     ],
 ];

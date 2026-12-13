@@ -7,31 +7,55 @@
             <div class="flex items-center gap-6">
                 <a href="{{ route('dashboard') }}" class="text-lg font-bold">{{ config('app.name') }}</a>
 
-                {{-- روابط الشاشات. request()->routeIs بيلوّن الرابط بتاع الصفحة اللي إحنا فيها --}}
-                <nav class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    {{-- كل رابط: [اسم الـ route، الكلام اللي بيظهر]. النقلات الأول لأنها أكتر شاشة بتتفتح
-                         Str::before بياخد أول جزء من اسم الـ route ("trips.index" ← "trips")
-                         عشان الرابط يتلوّن في أي صفحة من نفس القسم (trips.create و trips.edit كمان) --}}
+                {{-- روابط الشاشات متقسّمة مجموعات، كل مجموعة قايمة بتفتح لما تدوس عليها
+                     <details> عنصر HTML جاهز بيفتح ويقفل من غير JavaScript
+                     كل رابط: [اسم الـ route => الكلام اللي بيظهر] --}}
+                <nav class="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
                     @foreach ([
-                        'trips.index' => 'النقلات',
-                        'invoices.index' => 'الفواتير',
-                        'payments.index' => 'المدفوعات',
-                        'adjustments.index' => 'التعديلات',
-                        'reports.debts' => 'المديونيات',
-                        'expenses.index' => 'المصروفات',
-                        'reports.cash-daily' => 'الخزنة اليومي',
-                        'cash-accounts.index' => 'الخزن',
-                        'customers.index' => 'العملاء',
-                        'projects.index' => 'المشاريع',
-                        'price-lists.index' => 'الأسعار الخاصة',
-                        'mix-types.index' => 'الخلطات',
-                        'trucks.index' => 'العربيات',
-                        'drivers.index' => 'السواقين',
-                        'expense-categories.index' => 'بنود المصروفات',
-                    ] as $route => $label)
-                        {{-- التقارير كلها بتبدأ بـ "reports." فبنقارن اسم الـ route كامل، عشان ميتلوّنوش كلهم مع بعض --}}
-                        @php($active = str_starts_with($route, 'reports.') ? request()->routeIs($route) : request()->routeIs(Str::before($route, '.').'.*'))
-                        <a href="{{ route($route) }}" @class(['hover:text-white', 'text-white font-bold' => $active, 'text-slate-300' => ! $active])>{{ $label }}</a>
+                        'المبيعات' => [
+                            'trips.index' => 'النقلات',
+                            'invoices.index' => 'الفواتير',
+                            'payments.index' => 'المدفوعات',
+                            'adjustments.index' => 'التعديلات',
+                            'customers.index' => 'العملاء',
+                            'projects.index' => 'المشاريع',
+                            'price-lists.index' => 'الأسعار الخاصة',
+                            'mix-types.index' => 'الخلطات',
+                        ],
+                        'الخزنة' => [
+                            'reports.cash-daily' => 'الخزنة اليومي',
+                            'cash-accounts.index' => 'الخزن',
+                            'expenses.index' => 'المصروفات',
+                            'expense-categories.index' => 'بنود المصروفات',
+                        ],
+                        'الخامات' => [
+                            'purchases.index' => 'المشتريات',
+                            'suppliers.index' => 'الموردين',
+                            'materials.index' => 'الخامات',
+                        ],
+                        'الأسطول' => [
+                            'trucks.index' => 'العربيات',
+                            'drivers.index' => 'السواقين',
+                        ],
+                        'التقارير' => [
+                            'reports.debts' => 'مديونيات العملاء',
+                        ],
+                    ] as $group => $links)
+                        {{-- التقارير كلها بتبدأ بـ "reports." فبنقارن اسم الـ route كامل، عشان ميتلوّنوش كلهم مع بعض
+                             غير كده: Str::before بياخد أول جزء ("trips.index" ← "trips") عشان أي صفحة في القسم تلوّن الرابط --}}
+                        @php($isActive = fn ($route) => str_starts_with($route, 'reports.') ? request()->routeIs($route) : request()->routeIs(Str::before($route, '.').'.*'))
+                        @php($groupActive = collect(array_keys($links))->contains($isActive))
+                        {{-- name واحد لكل القوايم = لما تفتح قايمة، اللي كانت مفتوحة تتقفل لوحدها --}}
+                        <details name="main-nav" class="relative">
+                            <summary @class(['cursor-pointer list-none rounded px-2 py-1 hover:bg-slate-700', 'bg-slate-700 font-bold text-white' => $groupActive, 'text-slate-300' => ! $groupActive])>
+                                {{ $group }} ▾
+                            </summary>
+                            <div class="absolute right-0 z-10 mt-1 min-w-40 rounded bg-white py-1 text-slate-800 shadow-lg">
+                                @foreach ($links as $route => $label)
+                                    <a href="{{ route($route) }}" @class(['block px-4 py-2 hover:bg-slate-100', 'font-bold text-blue-700' => $isActive($route)])>{{ $label }}</a>
+                                @endforeach
+                            </div>
+                        </details>
                     @endforeach
                 </nav>
             </div>
