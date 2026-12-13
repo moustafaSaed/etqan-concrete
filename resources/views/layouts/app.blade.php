@@ -12,6 +12,9 @@
                     {{-- كل رابط: [اسم الـ route، الكلام اللي بيظهر]. النقلات الأول لأنها أكتر شاشة بتتفتح --}}
                     @foreach ([
                         'trips' => 'النقلات',
+                        'invoices' => 'الفواتير',
+                        'payments' => 'المدفوعات',
+                        'adjustments' => 'التعديلات',
                         'customers' => 'العملاء',
                         'projects' => 'المشاريع',
                         'price-lists' => 'الأسعار الخاصة',
@@ -42,6 +45,10 @@
         {{-- رسالة النجاح اللي الكنترولر بعتها بـ with('success') بتظهر هنا مرة واحدة --}}
         @if (session('success'))
             <p class="mb-4 rounded bg-green-50 p-3 text-green-800">{{ session('success') }}</p>
+        @endif
+        {{-- ورسالة التحذير اللي الكنترولر بعتها بـ with('error') --}}
+        @if (session('error'))
+            <p class="mb-4 rounded bg-red-50 p-3 text-red-800">{{ session('error') }}</p>
         @endif
 
         @yield('content')

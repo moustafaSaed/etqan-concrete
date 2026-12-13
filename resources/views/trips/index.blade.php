@@ -53,7 +53,14 @@
                             <div class="text-slate-500">{{ $trip->driver->name }}</div>
                         </td>
                         @can('edit-data')
-                            <td class="p-3"><a href="{{ route('trips.edit', $trip) }}" class="text-blue-700 hover:underline">تعديل</a></td>
+                            <td class="p-3">
+                                {{-- النقلة اللي اتفوترت متتعدّلش، فبنوري رقم فاتورتها بدل زرار التعديل --}}
+                                @if ($trip->invoice_id)
+                                    <a href="{{ route('invoices.show', $trip->invoice_id) }}" class="text-slate-500 hover:underline">فاتورة {{ $trip->invoice_id }}</a>
+                                @else
+                                    <a href="{{ route('trips.edit', $trip) }}" class="text-blue-700 hover:underline">تعديل</a>
+                                @endif
+                            </td>
                         @endcan
                     </tr>
                     {{-- الملاحظات في سطر صغير تحت النقلة لو موجودة --}}

@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\AccountAdjustment;
 use App\Models\Driver;
+use App\Models\Invoice;
 use App\Models\MixType;
+use App\Models\Payment;
 use App\Models\PriceList;
 use App\Models\Project;
 use App\Models\Trip;
@@ -52,6 +55,9 @@ class RolesTest extends TestCase
         Truck::factory()->create();     // عربية رقم 1
         Driver::factory()->create();    // سواق رقم 1
         Trip::factory()->create();      // نقلة رقم 1
+        Invoice::factory()->create();   // فاتورة رقم 1
+        Payment::factory()->create();   // دفعة رقم 1
+        AccountAdjustment::factory()->create(); // تعديل رقم 1
 
         $this->actingAs(User::factory()->owner()->create())
             ->call($method, $url, ['name' => 'أي حاجة'])
@@ -91,6 +97,19 @@ class RolesTest extends TestCase
             'حفظ نقلة' => ['POST', '/trips'],
             'فورم تعديل نقلة' => ['GET', '/trips/1/edit'],
             'تعديل نقلة' => ['PUT', '/trips/1'],
+            'فورم فاتورة جديدة' => ['GET', '/invoices/create'],
+            'حفظ فاتورة' => ['POST', '/invoices'],
+            'فورم تعديل فاتورة' => ['GET', '/invoices/1/edit'],
+            'تعديل فاتورة' => ['PUT', '/invoices/1'],
+            'إلغاء فاتورة' => ['DELETE', '/invoices/1'],
+            'فورم دفعة جديدة' => ['GET', '/payments/create'],
+            'حفظ دفعة' => ['POST', '/payments'],
+            'فورم تعديل دفعة' => ['GET', '/payments/1/edit'],
+            'تعديل دفعة' => ['PUT', '/payments/1'],
+            'فورم تعديل جديد على الحساب' => ['GET', '/adjustments/create'],
+            'حفظ تعديل على الحساب' => ['POST', '/adjustments'],
+            'فورم تعديل حركة على الحساب' => ['GET', '/adjustments/1/edit'],
+            'تعديل حركة على الحساب' => ['PUT', '/adjustments/1'],
         ];
     }
 }

@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AccountAdjustmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MixTypeController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TripController;
@@ -43,6 +46,10 @@ Route::middleware('auth')->group(function () {
         // الرابط اللي فورم النقلة بيسأله عن السعر واقتراح المضخة. لازم قبل resource النقلات
         Route::get('/trips/pricing', [TripController::class, 'pricing'])->name('trips.pricing');
         Route::resource('trips', TripController::class)->only(['create', 'store', 'edit', 'update']);
+        // الفاتورة ليها مسح (إلغاء)، لأن إلغاءها بيرجّع النقلات بس ومش بيغيّر المديونية
+        Route::resource('invoices', InvoiceController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+        Route::resource('payments', PaymentController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('adjustments', AccountAdjustmentController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -53,4 +60,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/trucks', [TruckController::class, 'index'])->name('trucks.index');
     Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
+    Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/adjustments', [AccountAdjustmentController::class, 'index'])->name('adjustments.index');
 });

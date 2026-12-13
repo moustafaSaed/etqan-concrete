@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Brick\Math\BigDecimal;
 use Database\Factories\TripFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,13 @@ class Trip extends Model
         ];
     }
 
+    // المبلغ اللي النقلة دي بتزوّده على العميل = الخرسانة + المضخة (لو فيه)
+    // بنستخدمه في إجمالي الفاتورة، وبعدين في كشف الحساب
+    public function amountDue(): string
+    {
+        return (string) BigDecimal::of($this->total)->plus($this->pump_price ?? '0');
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
@@ -45,6 +53,13 @@ class Trip extends Model
     public function truck(): BelongsTo
     {
         return $this->belongsTo(Truck::class);
+    }
+
+    // الفاتورة اللي النقلة دخلت فيها (أو null لو لسه متفوترتش)
+    // invoice_id مش في Fillable عن قصد: بيتحط بس من شاشة الفاتورة، مش من فورم النقلة
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
     }
 
     public function driver(): BelongsTo
