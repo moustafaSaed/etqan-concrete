@@ -54,6 +54,18 @@
             </div>
 
             <div>
+                <label for="cash_account_id" class="mb-1 block text-sm font-medium">دخلت خزنة</label>
+                <select id="cash_account_id" name="cash_account_id" class="w-full rounded border border-slate-300 px-3 py-2">
+                    <option value="">— لسه مدخلتش خزنة (شيك متصرفش مثلًا) —</option>
+                    @foreach ($accounts as $account)
+                        <option value="{{ $account->id }}" @selected(old('cash_account_id', $payment->cash_account_id) == $account->id)>{{ $account->name }}</option>
+                    @endforeach
+                </select>
+                <p class="mt-1 text-xs text-slate-500">الكاش لازم يدخل خزنة. التحويل اختار حساب البنك اللي وصله. الشيك سيبه فاضي لحد ما يتصرف.</p>
+                @include('partials.field-error', ['field' => 'cash_account_id'])
+            </div>
+
+            <div>
                 <label for="notes" class="mb-1 block text-sm font-medium">ملاحظات <span class="text-slate-400">(اختياري)</span></label>
                 <textarea id="notes" name="notes" rows="2" class="w-full rounded border border-slate-300 px-3 py-2">{{ old('notes', $payment->notes) }}</textarea>
                 @include('partials.field-error', ['field' => 'notes'])

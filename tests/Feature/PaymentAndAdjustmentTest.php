@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\AdjustmentType;
 use App\Enums\PaymentMethod;
 use App\Models\AccountAdjustment;
+use App\Models\CashAccount;
 use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\Project;
@@ -49,6 +50,8 @@ class PaymentAndAdjustmentTest extends TestCase
             'payment_date' => '2026-12-13',
             'amount' => '20000',
             'method' => 'cash',
+            // الكاش لازم يدخل خزنة: الخزنة الرئيسية اللي الـ Migration عملها
+            'cash_account_id' => CashAccount::value('id'),
         ])->assertSessionHasNoErrors();
         $this->assertSame('20000.00', $payment->fresh()->amount);
     }

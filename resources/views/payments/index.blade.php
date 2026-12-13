@@ -35,6 +35,8 @@
                         <td class="p-3">
                             {{ $payment->method->label() }}
                             @if ($payment->reference) <div class="text-slate-500">{{ $payment->reference }}</div> @endif
+                            {{-- الخزنة اللي الدفعة دخلتها، أو تنبيه لو لسه مدخلتش --}}
+                            <div class="text-xs {{ $payment->cashAccount ? 'text-slate-500' : 'text-amber-700' }}">{{ $payment->cashAccount?->name ?? 'مدخلتش خزنة' }}</div>
                         </td>
                         <td class="p-3 text-slate-600">{{ Str::limit($payment->notes, 60) }}</td>
                         @can('edit-data')

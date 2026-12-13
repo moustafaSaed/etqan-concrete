@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\CashAccountType;
 use App\Models\CashAccount;
+use App\Support\CashLedger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// شاشات الخزن والحسابات. مفيش مسح: الخزنة عليها حركات فلوس، فبنوقفها بدل المسح
+// شاشات الخزن والحسابات وكشف حساب كل خزنة. مفيش مسح: الخزنة عليها حركات فلوس، فبنوقفها بدل المسح
 class CashAccountController extends Controller
 {
     public function index(): View
@@ -17,7 +18,26 @@ class CashAccountController extends Controller
         // الشغالة الأول، وبعدين بالاسم
         $accounts = CashAccount::orderByDesc('is_active')->orderBy('name')->get();
 
-        return view('cash-accounts.index', compact('accounts'));
+        return view('cash-accounts.index', [
+            'accounts' => $accounts,
+            // الرصيد الحالي لكل خزنة: [رقم الخزنة => الرصيد]
+            'balances' => CashLedger::allBalances(),
+        ]);
+    }
+
+    // كشف حساب خزنة: كل الحركات بالترتيب ومعاها الرصيد، بفلتر فترة
+    public function show(Request $request, CashAccount $cashAccount): View
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        return view('cash-accounts.show', [
+            'account' => $cashAccount,
+            'filters' => $filters,
+            'ledger' => CashLedger::for($cashAccount, $filters['from'] ?? null, $filters['to'] ?? null),
+        ]);
     }
 
     public function create(): View

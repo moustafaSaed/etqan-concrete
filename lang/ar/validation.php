@@ -16,6 +16,7 @@ return [
     'array' => 'خانة :attribute لازم تكون قايمة.',
     'after_or_equal' => 'خانة :attribute لازم تكون في نفس يوم :date أو بعده.',
     'enum' => 'اختيار :attribute مش صحيح.',
+    'different' => 'خانة :attribute لازم تبقى مختلفة عن :other.',
     'not_in' => 'قيمة :attribute مش مقبولة.',
     // بنستخدمها للفلوس بس (decimal:0,2)، فالرسالة مكتوبة على كده
     'decimal' => 'خانة :attribute متاخدش أكتر من رقمين بعد العلامة (القروش).',
@@ -72,5 +73,10 @@ return [
         'cash_account_id' => 'الخزنة',
         'paid_to' => 'اتدفع لمين',
         'description' => 'البيان',
+        'transaction_date' => 'التاريخ',
+        'direction' => 'نوع الحركة',
+        'transfer_date' => 'التاريخ',
+        'from_account_id' => 'من خزنة',
+        'to_account_id' => 'إلى خزنة',
     ],
 ];
