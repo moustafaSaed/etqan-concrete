@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Supplier;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
+use App\Support\FleetReport;
 use App\Support\MaterialStock;
 use App\Support\SupplierStatement;
 use Brick\Math\BigDecimal;
@@ -129,5 +130,23 @@ class ReportController extends Controller
         }
 
         return view('reports.stock', ['rows' => $rows, 'filters' => $filters]);
+    }
+
+    // تقرير الأسطول: لكل عربية في فترة شغلها ومصروفها وكفاءتها
+    // من غير فترة = الشهر الحالي (عشان التقرير يبقى له معنى من أول ما يتفتح)
+    public function fleet(Request $request): View
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+        if (! $request->hasAny(['from', 'to'])) {
+            $filters = ['from' => today()->startOfMonth()->format('Y-m-d'), 'to' => today()->format('Y-m-d')];
+        }
+
+        return view('reports.fleet', [
+            'filters' => $filters,
+            'report' => FleetReport::all($filters['from'] ?? null, $filters['to'] ?? null),
+        ]);
     }
 }

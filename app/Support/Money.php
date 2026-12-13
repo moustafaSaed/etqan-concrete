@@ -27,6 +27,17 @@ class Money
         return (string) $total->toScale($scale, RoundingMode::HalfUp);
     }
 
+    // قسمة رقمين وتقريب النتيجة. لو المقسوم عليه صفر بترجّع null (مفيش نتيجة)
+    // مثال: Money::divide('100', '3') = "33.33"
+    public static function divide(string $a, string $b, int $scale = 2): ?string
+    {
+        if (BigDecimal::of($b)->isZero()) {
+            return null;
+        }
+
+        return (string) BigDecimal::of($a)->dividedBy($b, $scale, RoundingMode::HalfUp);
+    }
+
     // true لو الرقم أقل من صفر. بنستخدمه في الشاشات عشان نلوّن بالأحمر
     public static function isNegative(string $amount): bool
     {
