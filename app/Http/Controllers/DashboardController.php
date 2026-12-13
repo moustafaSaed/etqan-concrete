@@ -7,6 +7,8 @@ use App\Models\Payment;
 use App\Models\Trip;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
+use App\Support\MaterialStock;
+use App\Support\SupplierStatement;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,7 +48,18 @@ class DashboardController extends Controller
         // الخزنة: تقرير النهارده (رصيد كل خزنة دلوقتي، ووارد ومنصرف النهارده)
         $cashToday = CashLedger::daily(today()->format('Y-m-d'));
 
+        // الموردين: إجمالي اللي علينا (الأرصدة الموجبة بس)
+        $supplierDebts = BigDecimal::zero();
+        foreach (SupplierStatement::allBalances() as $balance) {
+            if (BigDecimal::of($balance)->isPositive()) {
+                $supplierDebts = $supplierDebts->plus($balance);
+            }
+        }
+
         return view('dashboard', [
+            'supplierDebts' => AccountStatement::money($supplierDebts),
+            // الخامات اللي نزلت عن حد الطلب: لازم نطلب
+            'lowStock' => MaterialStock::lowStock(),
             'cashToday' => $cashToday,
             'user' => $request->user(), // المستخدم اللي داخل دلوقتي
             'todayTripsCount' => $todayTrips->count(),

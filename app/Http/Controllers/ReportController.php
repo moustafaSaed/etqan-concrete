@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Material;
 use App\Models\Project;
 use App\Models\Supplier;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
+use App\Support\MaterialStock;
 use App\Support\SupplierStatement;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Carbon;
@@ -111,5 +113,21 @@ class ReportController extends Controller
             'totalOwed' => AccountStatement::money($totalOwed),
             'totalAdvance' => AccountStatement::money($totalAdvance),
         ]);
+    }
+
+    // تقرير المخزن: لكل خامة رصيد أول الفترة، والمشتريات، والاستهلاك، والتسويات، والرصيد آخر الفترة
+    public function stock(Request $request): View
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $rows = [];
+        foreach (Material::orderByDesc('is_active')->orderBy('name')->get() as $material) {
+            $rows[] = ['material' => $material] + MaterialStock::for($material, $filters['from'] ?? null, $filters['to'] ?? null);
+        }
+
+        return view('reports.stock', ['rows' => $rows, 'filters' => $filters]);
     }
 }

@@ -8,6 +8,7 @@ use App\Models\MixType;
 use App\Models\Project;
 use App\Models\Trip;
 use App\Models\Truck;
+use App\Support\MaterialStock;
 use App\Support\TripPricing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -49,7 +50,10 @@ class TripController extends Controller
         $data['unit_price'] = $data['price_is_manual'] ? $data['unit_price'] : $this->currentUnitPrice($data);
         $data['total'] = TripPricing::total($data['quantity'], $data['unit_price']);
 
-        Trip::create($data);
+        $trip = Trip::create($data);
+
+        // استهلاك الخامات (كمية النقلة × وصفة الخلطة) بيتحفظ مع النقلة
+        MaterialStock::recordConsumption($trip);
 
         return redirect()->route('trips.index')->with('success', 'اتسجّلت النقلة');
     }
@@ -92,6 +96,12 @@ class TripController extends Controller
         $data['total'] = TripPricing::total($data['quantity'], $data['unit_price']);
 
         $trip->update($data);
+
+        // الاستهلاك بيتحسب من جديد بس لو الكمية أو الخلطة اتغيّروا
+        // (لو الوصفة اتغيّرت من ساعتها والنقلة نفسها زي ما هي، بنفضل على الاستهلاك القديم)
+        if ($trip->wasChanged(['quantity', 'mix_type_id'])) {
+            MaterialStock::recordConsumption($trip->fresh());
+        }
 
         return redirect()->route('trips.index')->with('success', 'اتعدّلت النقلة');
     }

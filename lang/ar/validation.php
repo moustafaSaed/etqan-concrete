@@ -84,5 +84,6 @@ return [
         'purchase_date' => 'التاريخ',
         'supplier_id' => 'المورد',
         'material_id' => 'الخامة',
+        'quantity_per_m3' => 'الكمية لكل متر',
     ],
 ];

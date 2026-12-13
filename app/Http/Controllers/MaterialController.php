@@ -4,17 +4,37 @@ namespace App\Http\Controllers;
 
 use App\Enums\MaterialUnit;
 use App\Models\Material;
+use App\Support\MaterialStock;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// شاشات الخامات. مفيش مسح: الخامة عليها مشتريات واستهلاك، فبنوقفها بدل المسح
+// شاشات الخامات وكارت كل خامة. مفيش مسح: الخامة عليها مشتريات واستهلاك، فبنوقفها بدل المسح
 class MaterialController extends Controller
 {
     public function index(): View
     {
-        return view('materials.index', ['materials' => Material::orderByDesc('is_active')->orderBy('name')->get()]);
+        return view('materials.index', [
+            'materials' => Material::orderByDesc('is_active')->orderBy('name')->get(),
+            // الرصيد الحالي لكل خامة: [رقم الخامة => الرصيد]
+            'stock' => MaterialStock::allStock(),
+        ]);
+    }
+
+    // كارت الخامة: كل حركات المخزن بالترتيب ومعاها الرصيد، بفلتر فترة
+    public function show(Request $request, Material $material): View
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        return view('materials.show', [
+            'material' => $material,
+            'filters' => $filters,
+            'card' => MaterialStock::for($material, $filters['from'] ?? null, $filters['to'] ?? null),
+        ]);
     }
 
     public function create(): View
