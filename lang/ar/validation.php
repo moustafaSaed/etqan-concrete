@@ -66,5 +66,11 @@ return [
         'adjustment_date' => 'التاريخ',
         'type' => 'النوع',
         'reason' => 'السبب',
+        'opening_balance' => 'الرصيد الافتتاحي',
+        'expense_date' => 'التاريخ',
+        'expense_category_id' => 'البند',
+        'cash_account_id' => 'الخزنة',
+        'paid_to' => 'اتدفع لمين',
+        'description' => 'البيان',
     ],
 ];
