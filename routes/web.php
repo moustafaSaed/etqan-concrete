@@ -86,4 +86,5 @@ Route::middleware('auth')->group(function () {
     // 3) التقارير: للعرض بس، فمتاحة للكل
     Route::get('/customers/{customer}/statement', [ReportController::class, 'statement'])->name('customers.statement');
     Route::get('/reports/debts', [ReportController::class, 'debts'])->name('reports.debts');
+    Route::get('/reports/cash-daily', [ReportController::class, 'cashDaily'])->name('reports.cash-daily');
 });

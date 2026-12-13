@@ -15,7 +15,7 @@ use Illuminate\View\View;
 // شاشات المصروفات. مفيش مسح: لو مصروف اتسجّل غلط بيتعدّل
 class ExpenseController extends Controller
 {
-    // القايمة بفلتر (فترة، بند، خزنة) وإجمالي اللي ظاهر
+    // القايمة بفلتر (فترة، بند، خزنة) وإجمالي اللي ظاهر، وإجمالي كل بند
     public function index(Request $request): View
     {
         $filters = $request->validate([
@@ -34,10 +34,15 @@ class ExpenseController extends Controller
 
         // الإجمالي بـ BigDecimal في PHP مش SUM في SQLite (عشان القروش متغلطش)
         // clone عشان منبوّظش الـ query الأصلي اللي هنعرض منه القايمة
+        // ومعاه إجمالي كل بند لوحده: [رقم البند => الإجمالي]
         $total = BigDecimal::zero();
-        foreach ((clone $query)->pluck('amount') as $amount) {
-            $total = $total->plus($amount);
+        $byCategory = [];
+        foreach ((clone $query)->select('expense_category_id', 'amount')->cursor() as $row) {
+            $total = $total->plus($row->amount);
+            $byCategory[$row->expense_category_id] = ($byCategory[$row->expense_category_id] ?? BigDecimal::zero())->plus($row->amount);
         }
+        // الأكبر فوق
+        uasort($byCategory, fn ($a, $b) => $b->compareTo($a));
 
         $expenses = $query
             ->with(['category', 'cashAccount'])
@@ -50,6 +55,7 @@ class ExpenseController extends Controller
             'expenses' => $expenses,
             'filters' => $filters,
             'total' => AccountStatement::money($total),
+            'byCategory' => array_map(fn (BigDecimal $amount) => AccountStatement::money($amount), $byCategory),
             'categories' => ExpenseCategory::orderBy('name')->get(),
             'accounts' => CashAccount::orderBy('name')->get(),
         ]);

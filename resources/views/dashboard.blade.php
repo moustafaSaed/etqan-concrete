@@ -33,6 +33,33 @@
         </div>
     </div>
 
+    {{-- الخزنة: الفلوس اللي معانا دلوقتي، واللي دخل وخرج النهارده --}}
+    <h2 class="mb-2 mt-6 text-lg font-bold">الخزنة</h2>
+    <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">الفلوس اللي معانا دلوقتي (كل الخزن)</p>
+            <p @class(['mt-1 text-2xl font-bold', 'text-red-700' => str_starts_with($cashToday['totals']['closing'], '-')])><span dir="ltr">{{ number_format($cashToday['totals']['closing'], 2) }}</span> ج</p>
+            <a href="{{ route('reports.cash-daily') }}" class="mt-2 inline-block text-sm text-blue-700 hover:underline">تقرير الخزنة النهارده</a>
+        </div>
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">وارد النهارده <span class="text-xs">(من غير التحويلات بين الخزن)</span></p>
+            <p class="mt-1 text-2xl font-bold text-green-700">{{ number_format($cashToday['totals']['in'], 2) }} ج</p>
+        </div>
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">منصرف النهارده <span class="text-xs">(من غير التحويلات بين الخزن)</span></p>
+            <p class="mt-1 text-2xl font-bold text-red-700">{{ number_format($cashToday['totals']['out'], 2) }} ج</p>
+        </div>
+    </div>
+    {{-- رصيد كل خزنة لوحدها --}}
+    <div class="mt-4 rounded-lg bg-white p-4 shadow">
+        @foreach ($cashToday['accounts'] as $row)
+            <div class="flex justify-between border-t border-slate-100 py-1.5 first:border-t-0">
+                <a href="{{ route('cash-accounts.show', $row['account']) }}" class="text-blue-700 hover:underline">{{ $row['account']->name }}</a>
+                <span @class(['font-medium', 'text-red-700' => str_starts_with($row['closing'], '-')])><span dir="ltr">{{ number_format($row['closing'], 2) }}</span> ج</span>
+            </div>
+        @endforeach
+    </div>
+
     <h2 class="mb-2 mt-6 text-lg font-bold">المديونيات</h2>
     <div class="grid gap-4 sm:grid-cols-3">
         <div class="rounded-lg bg-white p-4 shadow">

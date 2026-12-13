@@ -136,6 +136,56 @@ class CashLedger
         return array_map(fn (BigDecimal $balance) => AccountStatement::money($balance), $balances);
     }
 
+    // تقرير خزنة يوم واحد ($date بالشكل "2026-12-31")
+    //
+    // بيرجّع:
+    // - accounts: لكل خزنة: الخزنة نفسها، رصيد أول اليوم، الوارد، المنصرف، رصيد آخر اليوم، وحركات اليوم
+    // - totals: نفس الأرقام لكل الخزن مع بعض (من غير التحويلات بين الخزن في الوارد والمنصرف)
+    //
+    // رصيد أول اليوم = رصيد آخر اليوم اللي قبله (نفس الكشف بفترة يوم واحد)
+    public static function daily(string $date): array
+    {
+        $rows = [];
+        $totals = ['opening' => BigDecimal::zero(), 'in' => BigDecimal::zero(), 'out' => BigDecimal::zero(), 'closing' => BigDecimal::zero()];
+
+        foreach (CashAccount::orderByDesc('is_active')->orderBy('id')->get() as $account) {
+            $ledger = self::for($account, $date, $date);
+
+            // الخزنة الموقوفة اللي مفيهاش فلوس ولا حركات النهارده مالهاش لازمة في التقرير
+            $isEmpty = BigDecimal::of($ledger['opening'])->isZero() && $ledger['entries'] === [];
+            if (! $account->is_active && $isEmpty) {
+                continue;
+            }
+
+            $rows[] = [
+                'account' => $account,
+                'opening' => $ledger['opening'],
+                'in' => $ledger['total_in'],
+                'out' => $ledger['total_out'],
+                'closing' => $ledger['closing'],
+                'entries' => $ledger['entries'],
+            ];
+
+            $totals['opening'] = $totals['opening']->plus($ledger['opening']);
+            $totals['closing'] = $totals['closing']->plus($ledger['closing']);
+
+            // في الإجمالي: التحويلات بين الخزن مش بنحسبها وارد ولا منصرف
+            // لأنها فلوس اتنقلت من جيب لجيب، ومدخلتش المحطة ولا خرجت منها
+            foreach ($ledger['entries'] as $entry) {
+                if (in_array($entry['kind'], [CashMovementKind::TransferIn, CashMovementKind::TransferOut], true)) {
+                    continue;
+                }
+                $totals['in'] = $totals['in']->plus($entry['in'] ?? '0');
+                $totals['out'] = $totals['out']->plus($entry['out'] ?? '0');
+            }
+        }
+
+        return [
+            'accounts' => $rows,
+            'totals' => array_map(fn (BigDecimal $amount) => AccountStatement::money($amount), $totals),
+        ];
+    }
+
     // أثر الوارد أو المنصرف اليدوي: موجب للوارد، سالب للمنصرف
     public static function transactionEffect(CashTransaction $transaction): string
     {

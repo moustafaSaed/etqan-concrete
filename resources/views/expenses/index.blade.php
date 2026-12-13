@@ -43,7 +43,17 @@
         @include('partials.field-error', ['field' => 'to'])
     </form>
 
-    <p class="mb-4 text-lg font-bold">الإجمالي: {{ number_format($total, 2) }} ج</p>
+    <p class="mb-2 text-lg font-bold">الإجمالي: {{ number_format($total, 2) }} ج</p>
+
+    {{-- إجمالي كل بند في الفترة دي، عشان تعرف الفلوس بتروح فين أكتر --}}
+    @if (count($byCategory) > 1)
+        @php($categoryNames = $categories->pluck('name', 'id'))
+        <div class="mb-4 flex flex-wrap gap-2">
+            @foreach ($byCategory as $categoryId => $amount)
+                <span class="rounded bg-white px-3 py-1 text-sm shadow">{{ $categoryNames[$categoryId] }}: <strong>{{ number_format($amount, 2) }}</strong></span>
+            @endforeach
+        </div>
+    @endif
 
     <div class="overflow-x-auto rounded-lg bg-white shadow">
         <table class="w-full text-right text-sm">

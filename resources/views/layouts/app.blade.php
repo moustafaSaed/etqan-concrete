@@ -19,6 +19,7 @@
                         'adjustments.index' => 'التعديلات',
                         'reports.debts' => 'المديونيات',
                         'expenses.index' => 'المصروفات',
+                        'reports.cash-daily' => 'الخزنة اليومي',
                         'cash-accounts.index' => 'الخزن',
                         'customers.index' => 'العملاء',
                         'projects.index' => 'المشاريع',
@@ -28,7 +29,8 @@
                         'drivers.index' => 'السواقين',
                         'expense-categories.index' => 'بنود المصروفات',
                     ] as $route => $label)
-                        @php($active = request()->routeIs(Str::before($route, '.').'.*'))
+                        {{-- التقارير كلها بتبدأ بـ "reports." فبنقارن اسم الـ route كامل، عشان ميتلوّنوش كلهم مع بعض --}}
+                        @php($active = str_starts_with($route, 'reports.') ? request()->routeIs($route) : request()->routeIs(Str::before($route, '.').'.*'))
                         <a href="{{ route($route) }}" @class(['hover:text-white', 'text-white font-bold' => $active, 'text-slate-300' => ! $active])>{{ $label }}</a>
                     @endforeach
                 </nav>
