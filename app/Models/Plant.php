@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -27,6 +28,29 @@ class Plant extends Model
     public function records(): HasMany
     {
         return $this->hasMany(SyncedRecord::class);
+    }
+
+    // المستخدمين اللي يشوفوا المحطة دي في لوحة المالك
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    // السطور اللي جت من جدول معيّن، كـ [رقم السطر => البيانات]
+    // مثال: $plant->table('customers', [5])[5]['name'] = اسم العميل رقم 5 في المحطة دي
+    // $ids = الأرقام اللي محتاجينها بس، عشان منحمّلش الجدول كله
+    public function table(string $table, array $ids): array
+    {
+        return $this->records()->where('table_name', $table)->whereIn('record_id', array_unique($ids))
+            ->pluck('data', 'record_id')
+            ->map(fn ($data) => is_string($data) ? json_decode($data, true) : $data)->all();
+    }
+
+    // المزامنة متأخرة؟ (آخر مرة من أكتر من يوم، أو عمرها ما حصلت)
+    // بنعرض تحذير عشان المالك ميعتمدش على أرقام قديمة وهو فاكرها جديدة
+    public function isStale(): bool
+    {
+        return $this->last_synced_at === null || $this->last_synced_at->lt(now()->subDay());
     }
 
     // بنشفّر المفتاح بـ sha256: نفس المفتاح دايمًا بيدّي نفس النتيجة، فنقدر ندوّر بيه في الجدول

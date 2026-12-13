@@ -275,6 +275,19 @@ class SyncTest extends TestCase
         $this->assertNotNull($plant->last_synced_at);
     }
 
+    public function test_sync_requests_do_not_block_login_from_same_network(): void
+    {
+        config(['etqan.mode' => 'central']);
+        $this->plant();
+        // مزامنة فيها طلبات كتير من نفس الجهاز
+        for ($i = 0; $i < 10; $i++) {
+            $this->withToken(self::TOKEN)->postJson('/api/sync/push', ['table' => 'customers', 'rows' => []])->assertOk();
+        }
+
+        // الدخول ليه عداد لوحده (5 في الدقيقة) فلسه شغال
+        $this->post('/login', ['username' => 'x', 'password' => 'y'])->assertStatus(302);
+    }
+
     public function test_plant_create_command_prints_a_working_token(): void
     {
         config(['etqan.mode' => 'central']);

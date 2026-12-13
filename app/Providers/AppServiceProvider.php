@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -21,5 +24,10 @@ class AppServiceProvider extends ServiceProvider
         // في الـ Blade: @can('edit-data') ... @endcan
         // في الـ Routes: ->middleware('can:edit-data')
         Gate::define('edit-data', fn (User $user) => $user->canEditData());
+
+        // حد الطلبات لروابط المزامنة: 600 في الدقيقة لكل جهاز
+        // ليه اسم لوحده (sync-api) بدل throttle:600,1؟ عشان العداد يبقى منفصل عن عداد صفحة الدخول.
+        // من غير كده، بعد مزامنة فيها طلبات كتير، المالك اللي على نفس النت كان بياخد "طلبات كتير" (429) وهو بيدخل
+        RateLimiter::for('sync-api', fn (Request $request) => Limit::perMinute(600)->by('sync|'.$request->ip()));
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CashAccountController;
 use App\Http\Controllers\CashTransactionController;
 use App\Http\Controllers\CashTransferController;
+use App\Http\Controllers\CentralController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
@@ -40,10 +41,19 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1');
 });
 
+// الخروج: في الوضعين (المحطة والسيرفر المركزي)
+Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+
+// (السيرفر المركزي) لوحة المالك: المحطات وأرقام كل محطة. للعرض بس
+Route::middleware(['auth', 'mode:central'])->prefix('central')->name('central.')->group(function () {
+    Route::get('/', [CentralController::class, 'index'])->name('index');
+    Route::get('/plants/{plant}', [CentralController::class, 'show'])->name('plants.show');
+});
+
 // auth = الصفحات دي لازم تكون مسجّل دخول. لو مش داخل هيتحوّل لصفحة الدخول
-Route::middleware('auth')->group(function () {
+// mode:plant = صفحات المحطة: على السيرفر المركزي بتحوّل للوحة المالك
+Route::middleware(['auth', 'mode:plant'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     // 1) شاشات الإضافة والتعديل: لمدخل البيانات بس
     //    can:edit-data = لو المالك حاول يفتحها هياخد رسالة "ممنوع" (403)

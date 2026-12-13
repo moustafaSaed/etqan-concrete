@@ -5,6 +5,10 @@
     <header class="bg-slate-800 text-white">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <div class="flex items-center gap-6">
+                {{-- على السيرفر المركزي: الشعار بيودّي لقايمة المحطات، ومفيش قوايم المحطة --}}
+                @if (config('etqan.mode') === 'central')
+                    <a href="{{ route('central.index') }}" class="text-lg font-bold">{{ config('app.name') }} <span class="text-sm font-normal text-slate-300">لوحة المالك</span></a>
+                @else
                 <a href="{{ route('dashboard') }}" class="text-lg font-bold">{{ config('app.name') }}</a>
 
                 {{-- روابط الشاشات متقسّمة مجموعات، كل مجموعة قايمة بتفتح لما تدوس عليها
@@ -72,6 +76,7 @@
                         </details>
                     @endforeach
                 </nav>
+                @endif
             </div>
 
             <div class="flex items-center gap-4 text-sm">
