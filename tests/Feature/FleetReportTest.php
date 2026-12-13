@@ -56,7 +56,7 @@ class FleetReportTest extends TestCase
         $this->assertSame('340.00', $row['maintenance']);
         $this->assertSame('850.00', $row['operating_cost']);
         $this->assertSame('50.00', $row['cost_per_m3']);     // 850 ÷ 17
-        $this->assertSame('17500.00', $row['revenue']);      // 8000 + 500 مضخة + 9000
+        $this->assertSame('17000.00', $row['revenue']);      // 8000 + 9000 (المضخة مش من إيراد العربية)
 
         // العربية اللي مشتغلتش: أرقام صفر، والقسمة "—"
         $idleRow = collect($report['rows'])->firstWhere('truck.id', $idle->id);
@@ -66,6 +66,23 @@ class FleetReportTest extends TestCase
 
         $this->assertSame(2, $report['totals']['trips']);
         $this->assertSame('850.00', $report['totals']['operating_cost']);
+    }
+
+    public function test_liters_per_hour_is_hidden_when_some_trips_have_no_hours(): void
+    {
+        $truck = Truck::factory()->create();
+        Trip::factory()->create(['truck_id' => $truck->id, 'operating_hours' => '2']);
+        Trip::factory()->create(['truck_id' => $truck->id, 'operating_hours' => null]);
+        FuelFill::factory()->create(['truck_id' => $truck->id, 'liters' => '40']);
+
+        $row = FleetReport::all()['rows'][0];
+        $this->assertSame(1, $row['trips_without_hours']);
+        // 40 ÷ 2 = 20 كان هيطلع غلط، فمش بيتحسب
+        $this->assertNull($row['liters_per_hour']);
+        $this->assertNull(FleetReport::truck($truck)['summary']['liters_per_hour']);
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->get("/trucks/{$truck->id}")->assertSee('نقلة من غير ساعات تشغيل');
     }
 
     public function test_inactive_truck_without_numbers_is_hidden(): void

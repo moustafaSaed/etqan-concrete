@@ -10,7 +10,7 @@ use Brick\Math\BigDecimal;
 
 // حسابات الأسطول: لكل عربية في فترة شغلت قد إيه وصرفت قد إيه
 //
-// - الشغل: عدد النقلات، الأمتار، ساعات التشغيل
+// - الشغل: عدد النقلات، الأمتار، ساعات التشغيل، وإيراد الخرسانة (من غير المضخة)
 // - المصروف: السولار (لترات وفلوس) + الصيانة (المصروفات المربوطة بالعربية)
 // - الكفاءة: لتر/متر، لتر/ساعة، متوسط الأمتار في النقلة ونسبته من السعة، تكلفة المتر
 class FleetReport
@@ -22,19 +22,23 @@ class FleetReport
         // [رقم العربية => الأرقام الخام]، بنملاها من كل جدول مرة واحدة
         $raw = [];
         $blank = fn () => [
-            'trips' => 0, 'quantity' => BigDecimal::zero(), 'hours' => BigDecimal::zero(), 'revenue' => BigDecimal::zero(),
+            'trips' => 0, 'trips_without_hours' => 0, 'quantity' => BigDecimal::zero(), 'hours' => BigDecimal::zero(), 'revenue' => BigDecimal::zero(),
             'liters' => BigDecimal::zero(), 'fuel_cost' => BigDecimal::zero(), 'maintenance' => BigDecimal::zero(),
         ];
 
         $trips = self::inPeriod(Trip::query(), 'trip_date', $from, $to)
-            ->select('truck_id', 'quantity', 'operating_hours', 'total', 'pump_price')->cursor();
+            ->select('truck_id', 'quantity', 'operating_hours', 'total')->cursor();
         foreach ($trips as $trip) {
             $raw[$trip->truck_id] ??= $blank();
             $raw[$trip->truck_id]['trips']++;
             $raw[$trip->truck_id]['quantity'] = $raw[$trip->truck_id]['quantity']->plus($trip->quantity);
             $raw[$trip->truck_id]['hours'] = $raw[$trip->truck_id]['hours']->plus($trip->operating_hours ?? '0');
-            // الإيراد = اللي النقلة زوّدته على العميل (خرسانة + مضخة)
-            $raw[$trip->truck_id]['revenue'] = $raw[$trip->truck_id]['revenue']->plus($trip->amountDue());
+            // بنعدّ النقلات اللي من غير ساعات، عشان لتر/ساعة ميتحسبش على ساعات ناقصة
+            if ($trip->operating_hours === null) {
+                $raw[$trip->truck_id]['trips_without_hours']++;
+            }
+            // الإيراد = إجمالي الخرسانة بس (المضخة معدّة تانية مش شغل الخلاط)
+            $raw[$trip->truck_id]['revenue'] = $raw[$trip->truck_id]['revenue']->plus($trip->total);
         }
 
         $fills = self::inPeriod(FuelFill::query(), 'fill_date', $from, $to)->select('truck_id', 'liters', 'total')->cursor();
@@ -62,6 +66,7 @@ class FleetReport
 
             // المجموع
             $totals['trips'] += $numbers['trips'];
+            $totals['trips_without_hours'] += $numbers['trips_without_hours'];
             foreach (['quantity', 'hours', 'revenue', 'liters', 'fuel_cost', 'maintenance'] as $key) {
                 $totals[$key] = $totals[$key]->plus($numbers[$key]);
             }
@@ -82,9 +87,10 @@ class FleetReport
 
         $numbers = [
             'trips' => $trips->count(),
+            'trips_without_hours' => $trips->whereNull('operating_hours')->count(),
             'quantity' => BigDecimal::of(Money::sum($trips->pluck('quantity'))),
             'hours' => BigDecimal::of(Money::sum($trips->pluck('operating_hours'))),
-            'revenue' => BigDecimal::of(Money::sum($trips->map->amountDue())),
+            'revenue' => BigDecimal::of(Money::sum($trips->pluck('total'))),
             'liters' => BigDecimal::of(Money::sum($fills->pluck('liters'))),
             'fuel_cost' => BigDecimal::of(Money::sum($fills->pluck('total'))),
             'maintenance' => BigDecimal::of(Money::sum($expenses->pluck('amount'))),
@@ -107,6 +113,7 @@ class FleetReport
 
         return [
             'trips' => $n['trips'],
+            'trips_without_hours' => $n['trips_without_hours'],
             'quantity' => AccountStatement::money($n['quantity']),
             'hours' => AccountStatement::money($n['hours']),
             'revenue' => AccountStatement::money($n['revenue']),
@@ -119,7 +126,8 @@ class FleetReport
             'capacity_use' => ($avgPerTrip !== null && $capacity !== null)
                 ? Money::divide(Money::multiply($avgPerTrip, '100'), $capacity, 0) : null,
             'liters_per_m3' => Money::divide((string) $n['liters'], (string) $n['quantity']),
-            'liters_per_hour' => Money::divide((string) $n['liters'], (string) $n['hours']),
+            // لتر/ساعة بيتحسب بس لو كل النقلات ليها ساعات، غير كده الرقم هيطلع أكبر من الحقيقة
+            'liters_per_hour' => $n['trips_without_hours'] === 0 ? Money::divide((string) $n['liters'], (string) $n['hours']) : null,
             'cost_per_m3' => Money::divide((string) $operatingCost, (string) $n['quantity']),
         ];
     }

@@ -15,7 +15,10 @@
         </div>
         <div class="flex gap-2 print:hidden">
             @can('edit-data')
-                <a href="{{ route('fuel-fills.create', ['truck_id' => $truck->id]) }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ تموين سولار</a>
+                {{-- العربية الموقوفة مينفعش يتسجّل لها تموين جديد --}}
+                @if ($truck->is_active)
+                    <a href="{{ route('fuel-fills.create', ['truck_id' => $truck->id]) }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ تموين سولار</a>
+                @endif
                 <a href="{{ route('trucks.edit', $truck) }}" class="rounded px-4 py-2 text-blue-700 hover:bg-slate-100">تعديل البيانات</a>
             @endcan
             <button type="button" onclick="window.print()" class="rounded bg-slate-200 px-4 py-2 hover:bg-slate-300">طباعة</button>
@@ -38,6 +41,9 @@
             <p class="text-sm text-slate-500">سولار</p>
             <p class="mt-1 text-xl font-bold">{{ number_format($s['liters'], 2) }} لتر</p>
             <p class="text-xs text-slate-500">{{ $show($s['liters_per_m3']) }} لتر/م³ — {{ $show($s['liters_per_hour']) }} لتر/ساعة ({{ number_format($s['hours'], 2) }} ساعة)</p>
+            @if ($s['trips_without_hours'] > 0)
+                <p class="text-xs text-amber-700">{{ $s['trips_without_hours'] }} نقلة من غير ساعات تشغيل، فلتر/ساعة مش محسوب</p>
+            @endif
         </div>
         <div class="rounded-lg bg-white p-4 shadow">
             <p class="text-sm text-slate-500">تكلفة التشغيل (سولار + صيانة)</p>
@@ -45,9 +51,9 @@
             <p class="text-xs text-slate-500">سولار {{ number_format($s['fuel_cost'], 2) }} + صيانة {{ number_format($s['maintenance'], 2) }}</p>
         </div>
         <div class="rounded-lg bg-white p-4 shadow">
-            <p class="text-sm text-slate-500">تكلفة المتر / إيراد النقلات</p>
+            <p class="text-sm text-slate-500">تكلفة المتر / إيراد الخرسانة</p>
             <p class="mt-1 text-xl font-bold">{{ $show($s['cost_per_m3']) }} ج/م³</p>
-            <p class="text-xs text-slate-500">إيراد النقلات {{ number_format($s['revenue'], 2) }} ج</p>
+            <p class="text-xs text-slate-500">إيراد الخرسانة {{ number_format($s['revenue'], 2) }} ج (من غير المضخة)</p>
         </div>
     </div>
 

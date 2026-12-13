@@ -78,9 +78,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('supplier-payments', SupplierPaymentController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('stock-adjustments', StockAdjustmentController::class)->only(['create', 'store', 'edit', 'update']);
         // حفظ وصفة الخلطة (صفحة الوصفة نفسها متاحة للكل تحت، والمالك بيشوفها من غير زرار حفظ)
+        Route::put('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'update'])->name('mix-types.recipe.update');
+
         // المرحلة الرابعة: الأسطول
         Route::resource('fuel-fills', FuelFillController::class)->only(['create', 'store', 'edit', 'update']);
-        Route::put('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'update'])->name('mix-types.recipe.update');
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
