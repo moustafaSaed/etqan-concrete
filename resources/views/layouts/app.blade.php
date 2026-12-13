@@ -4,7 +4,16 @@
 @section('body')
     <header class="bg-slate-800 text-white">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <a href="{{ route('dashboard') }}" class="text-lg font-bold">{{ config('app.name') }}</a>
+            <div class="flex items-center gap-6">
+                <a href="{{ route('dashboard') }}" class="text-lg font-bold">{{ config('app.name') }}</a>
+
+                {{-- روابط الشاشات. request()->routeIs بيلوّن الرابط بتاع الصفحة اللي إحنا فيها --}}
+                <nav class="flex gap-4 text-sm">
+                    <a href="{{ route('customers.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs('customers.*'), 'text-slate-300' => ! request()->routeIs('customers.*')])>العملاء</a>
+                    <a href="{{ route('projects.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs('projects.*'), 'text-slate-300' => ! request()->routeIs('projects.*')])>المشاريع</a>
+                    <a href="{{ route('mix-types.index') }}" @class(['hover:text-white', 'text-white font-bold' => request()->routeIs('mix-types.*'), 'text-slate-300' => ! request()->routeIs('mix-types.*')])>الخلطات</a>
+                </nav>
+            </div>
 
             <div class="flex items-center gap-4 text-sm">
                 {{-- auth()->user() = المستخدم اللي داخل دلوقتي --}}
@@ -21,6 +30,11 @@
     </header>
 
     <main class="mx-auto max-w-6xl px-4 py-6">
+        {{-- رسالة النجاح اللي الكنترولر بعتها بـ with('success') بتظهر هنا مرة واحدة --}}
+        @if (session('success'))
+            <p class="mb-4 rounded bg-green-50 p-3 text-green-800">{{ session('success') }}</p>
+        @endif
+
         @yield('content')
     </main>
 @endsection

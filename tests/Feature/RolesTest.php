@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\MixType;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 // بنتأكد إن كل صلاحية بتعمل اللي المفروض تعمله
@@ -32,5 +35,36 @@ class RolesTest extends TestCase
 
         $this->actingAs(User::factory()->owner()->create())
             ->get('/')->assertSee('الاطلاع على التقارير');
+    }
+
+    // المالك ميقدرش يفتح أي فورم إضافة أو تعديل، ولا يبعت بيانات حتى لو كتب الرابط بإيده
+    // dataProvider = نفس التيست بيشتغل على كل رابط من الروابط اللي تحت
+    #[DataProvider('writeRequests')]
+    public function test_owner_cannot_add_or_edit(string $method, string $url): void
+    {
+        MixType::factory()->create();   // رقم 1
+        Project::factory()->create();   // بيعمل عميل رقم 1 ومشروع رقم 1
+
+        $this->actingAs(User::factory()->owner()->create())
+            ->call($method, $url, ['name' => 'أي حاجة'])
+            ->assertForbidden(); // 403 = ممنوع
+    }
+
+    public static function writeRequests(): array
+    {
+        return [
+            'فورم خلطة جديدة' => ['GET', '/mix-types/create'],
+            'حفظ خلطة' => ['POST', '/mix-types'],
+            'فورم تعديل خلطة' => ['GET', '/mix-types/1/edit'],
+            'تعديل خلطة' => ['PUT', '/mix-types/1'],
+            'فورم عميل جديد' => ['GET', '/customers/create'],
+            'حفظ عميل' => ['POST', '/customers'],
+            'فورم تعديل عميل' => ['GET', '/customers/1/edit'],
+            'تعديل عميل' => ['PUT', '/customers/1'],
+            'فورم مشروع جديد' => ['GET', '/projects/create'],
+            'حفظ مشروع' => ['POST', '/projects'],
+            'فورم تعديل مشروع' => ['GET', '/projects/1/edit'],
+            'تعديل مشروع' => ['PUT', '/projects/1'],
+        ];
     }
 }
