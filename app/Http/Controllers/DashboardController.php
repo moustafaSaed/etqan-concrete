@@ -6,11 +6,12 @@ use App\Models\Customer;
 use App\Models\Payment;
 use App\Models\Trip;
 use App\Support\AccountStatement;
+use App\Support\CashLedger;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// اللوحة الرئيسية: أرقام النهارده، وإجمالي المديونيات، وأكبر 5 عملاء عليهم فلوس
+// اللوحة الرئيسية: أرقام النهارده، والخزنة، وإجمالي المديونيات، وأكبر 5 عملاء عليهم فلوس
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
@@ -42,7 +43,11 @@ class DashboardController extends Controller
         uasort($debts, fn ($a, $b) => BigDecimal::of($b)->compareTo($a));
         $topDebts = array_slice($debts, 0, 5, preserve_keys: true);
 
+        // الخزنة: تقرير النهارده (رصيد كل خزنة دلوقتي، ووارد ومنصرف النهارده)
+        $cashToday = CashLedger::daily(today()->format('Y-m-d'));
+
         return view('dashboard', [
+            'cashToday' => $cashToday,
             'user' => $request->user(), // المستخدم اللي داخل دلوقتي
             'todayTripsCount' => $todayTrips->count(),
             'todayQuantity' => AccountStatement::money($todayQuantity),

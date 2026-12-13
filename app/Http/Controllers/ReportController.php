@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Project;
 use App\Support\AccountStatement;
+use App\Support\CashLedger;
 use Brick\Math\BigDecimal;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// التقارير: كشف حساب العميل أو المشروع، وتقرير المديونيات
+// التقارير: كشف حساب العميل أو المشروع، وتقرير المديونيات، وتقرير الخزنة اليومي
 // كلها للعرض بس، فمتاحة للمالك ومدخل البيانات
 class ReportController extends Controller
 {
@@ -63,6 +65,23 @@ class ReportController extends Controller
             'customers' => $customers,
             'totalOwed' => AccountStatement::money($totalOwed),
             'totalCredit' => AccountStatement::money($totalCredit),
+        ]);
+    }
+
+    // تقرير الخزنة اليومي: لكل خزنة رصيد أول اليوم، والوارد، والمنصرف، ورصيد آخر اليوم
+    // من غير تاريخ = النهارده
+    public function cashDaily(Request $request): View
+    {
+        $filters = $request->validate(['date' => ['nullable', 'date']]);
+        // نحوّل التاريخ لشكل واحد "2026-12-31" مهما كان مكتوب إزاي
+        $date = isset($filters['date']) ? Carbon::parse($filters['date'])->format('Y-m-d') : today()->format('Y-m-d');
+
+        return view('reports.cash-daily', [
+            'date' => $date,
+            // اليوم اللي قبله واللي بعده، عشان زراير التنقّل
+            'previousDate' => Carbon::parse($date)->subDay()->format('Y-m-d'),
+            'nextDate' => Carbon::parse($date)->addDay()->format('Y-m-d'),
+            'report' => CashLedger::daily($date),
         ]);
     }
 }
