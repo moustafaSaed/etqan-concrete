@@ -18,6 +18,7 @@ use App\Http\Controllers\MixRecipeController;
 use App\Http\Controllers\MixTypeController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PayrollEntryController;
+use App\Http\Controllers\PayrollRunController;
 use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseController;
@@ -88,6 +89,8 @@ Route::middleware('auth')->group(function () {
         // المرحلة الخامسة: المرتبات
         Route::resource('employees', EmployeeController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('payroll-entries', PayrollEntryController::class)->only(['create', 'store', 'edit', 'update']);
+        // المسير ليه إلغاء (destroy)، لأن إلغاءه بيرجّع الحركات مفتوحة والفلوس للخزنة من غير ما يضيع حاجة
+        Route::resource('payroll-runs', PayrollRunController::class)->only(['store', 'destroy']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -103,6 +106,8 @@ Route::middleware('auth')->group(function () {
     // index + show (صفحة الموظف)
     Route::resource('employees', EmployeeController::class)->only(['index', 'show']);
     Route::get('/payroll-entries', [PayrollEntryController::class, 'index'])->name('payroll-entries.index');
+    // index + create (المعاينة، متاحة للمالك يشوفها من غير زرار صرف) + show (القسايم)
+    Route::resource('payroll-runs', PayrollRunController::class)->only(['index', 'create', 'show']);
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');

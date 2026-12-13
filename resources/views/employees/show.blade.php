@@ -65,7 +65,7 @@
                 @forelse ($lines as $line)
                     <tr class="border-t border-slate-200">
                         <td class="p-2">
-                            {{ $line->payrollRun->month }}
+                            <a href="{{ route('payroll-runs.show', $line->payrollRun) }}" class="text-blue-700 hover:underline">{{ $line->payrollRun->month }}</a>
                         </td>
                         <td class="p-2">{{ number_format($line->base_salary, 2) }}</td>
                         <td class="p-2">{{ number_format($line->overtime, 2) }}</td>

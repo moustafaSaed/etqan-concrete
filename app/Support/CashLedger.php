@@ -12,6 +12,7 @@ use App\Models\Expense;
 use App\Models\FuelFill;
 use App\Models\Payment;
 use App\Models\PayrollEntry;
+use App\Models\PayrollRun;
 use App\Models\SupplierPayment;
 use Brick\Math\BigDecimal;
 
@@ -19,7 +20,7 @@ use Brick\Math\BigDecimal;
 //
 // القاعدة:
 // رصيد الخزنة = الرصيد الافتتاحي + دفعات العملاء + الوارد اليدوي + التحويلات الداخلة
-//             − المصروفات − دفعات الموردين − السولار الكاش − سلف الموظفين − المنصرف اليدوي − التحويلات الخارجة
+//             − المصروفات − دفعات الموردين − السولار الكاش − سلف الموظفين − المرتبات − المنصرف اليدوي − التحويلات الخارجة
 //
 // زي كشف حساب العميل بالظبط: كل حركة ليها "أثر" (effect) بالإشارة
 // موجب = فلوس دخلت الخزنة، سالب = فلوس خرجت
@@ -142,6 +143,14 @@ class CashLedger
             ->select('cash_account_id', 'amount')->cursor();
         foreach ($advances as $advance) {
             $add($advance->cash_account_id, (string) BigDecimal::of($advance->amount)->negated());
+        }
+
+        // مسيرات المرتبات (إجمالي الصافي يوم الصرف)
+        $runs = PayrollRun::query()
+            ->when($upTo, fn ($q) => $q->whereDate('pay_date', '<=', $upTo))
+            ->select('cash_account_id', 'total_net')->cursor();
+        foreach ($runs as $run) {
+            $add($run->cash_account_id, (string) BigDecimal::of($run->total_net)->negated());
         }
 
         $transactions = CashTransaction::query()
@@ -288,7 +297,18 @@ class CashLedger
             ];
         }
 
-        // 6) الوارد والمنصرف اليدوي
+        // 6) مسيرات المرتبات اللي اتصرفت من الخزنة دي
+        foreach (PayrollRun::withCount('lines')->where('cash_account_id', $account->id)->get() as $run) {
+            $movements[] = [
+                'date' => $run->pay_date,
+                'kind' => CashMovementKind::Payroll,
+                'model' => $run,
+                'description' => "مسير شهر {$run->month} ({$run->lines_count} موظف)",
+                'effect' => (string) BigDecimal::of($run->total_net)->negated(),
+            ];
+        }
+
+        // 7) الوارد والمنصرف اليدوي
         foreach (CashTransaction::where('cash_account_id', $account->id)->get() as $transaction) {
             $movements[] = [
                 'date' => $transaction->transaction_date,
@@ -299,7 +319,7 @@ class CashLedger
             ];
         }
 
-        // 7) التحويلات: الخارجة من الخزنة دي، والداخلة ليها
+        // 8) التحويلات: الخارجة من الخزنة دي، والداخلة ليها
         $transfers = CashTransfer::with(['fromAccount', 'toAccount'])
             ->where(fn ($q) => $q->where('from_account_id', $account->id)->orWhere('to_account_id', $account->id))
             ->get();
