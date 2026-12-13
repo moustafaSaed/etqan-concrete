@@ -3,6 +3,7 @@
 namespace App\Support\Sync;
 
 use App\Enums\SyncStatus;
+use App\Http\Controllers\Api\SyncController;
 use App\Models\SyncCursor;
 use App\Models\SyncRun;
 use Illuminate\Http\Client\ConnectionException;
@@ -17,6 +18,9 @@ use Throwable;
 // الخطوات بالترتيب مشروحة في docs/phase-6-plan.md
 class SyncPusher
 {
+    // آخر وقت بنحفظه = قبل بداية المزامنة بالدقايق دي (هامش أمان، شوف تحت)
+    public const SAFETY_MINUTES = 5;
+
     // المزامنة متظبطة؟ (فيه عنوان سيرفر ومفتاح في .env)
     public static function isConfigured(): bool
     {
@@ -28,11 +32,18 @@ class SyncPusher
     public static function run(bool $full = false): ?SyncRun
     {
         // قفل (lock): عشان الجدولة وزرار "زامن دلوقتي" ميشتغلوش مع بعض في نفس اللحظة
-        // 600 = القفل بيتفك لوحده بعد 10 دقايق لو البرنامج وقع في النص
-        $lock = Cache::lock('etqan-sync', 600);
+        // 1800 = القفل بيتفك لوحده بعد نص ساعة لو البرنامج وقع في النص (أول مزامنة على نت بطيء ممكن تطوّل)
+        $lock = Cache::lock('etqan-sync', 1800);
         if (! $lock->get()) {
             return null;
         }
+
+        // من غير حد للوقت: أول مزامنة (كل البيانات) ممكن تاخد أكتر من الحد العادي بتاع PHP
+        set_time_limit(0);
+
+        // أي محاولة لسه "شغالة" وإحنا ماسكين القفل = اتقطعت (الكهربا قطعت مثلًا)، فنقفلها كفشل
+        SyncRun::where('status', SyncStatus::Running)
+            ->update(['status' => SyncStatus::Failed, 'finished_at' => now(), 'error' => 'اتقطعت في النص (الجهاز اتقفل أو الصفحة اتقفلت).']);
 
         try {
             return self::push($full);
@@ -46,7 +57,9 @@ class SyncPusher
     {
         // وقت البداية: مهم في حساب آخر وقت اتبعت (شوف تحت)
         $startedAt = now()->format('Y-m-d H:i:s');
-        $beforeStart = now()->subSecond()->format('Y-m-d H:i:s');
+        $safeCursor = now()->subMinutes(self::SAFETY_MINUTES)->format('Y-m-d H:i:s');
+        // عدد السطور في الطلب: مينفعش يزيد عن اللي السيرفر بيقبله
+        $batch = max(1, min(config('etqan.sync_batch'), SyncController::MAX_ROWS));
         $run = SyncRun::create(['started_at' => $startedAt, 'status' => SyncStatus::Running]);
 
         if (! self::isConfigured()) {
@@ -66,7 +79,7 @@ class SyncPusher
                 // chunkById = بيقرا 200 سطر 200 سطر بالترتيب، عشان الذاكرة متتملاش
                 DB::table($table)
                     ->when($cursor, fn ($query) => $query->where('updated_at', '>', $cursor))
-                    ->chunkById(config('etqan.sync_batch'), function ($rows) use ($table, &$rowsSent, &$maxSeen) {
+                    ->chunkById($batch, function ($rows) use ($table, &$rowsSent, &$maxSeen) {
                         // السطور بتيجي objects، بنحوّلها arrays عشان تتبعت JSON
                         $rows = $rows->map(fn ($row) => (array) $row)->values()->all();
                         self::client()->post('/api/sync/push', ['table' => $table, 'rows' => $rows])->throw();
@@ -81,10 +94,10 @@ class SyncPusher
                     });
 
                 if ($maxSeen !== null) {
-                    // مناخدش وقت أحدث من الثانية اللي قبل البداية: أي سطر اتعدّل من أول ما بدأنا
-                    // (حتى لو بعد ما بعتناه) لازم يتبعت تاني المرة الجاية. min بتضمن كده
-                    // وكده كمان أي سطرين اتعدّلوا في نفس الثانية محدش فيهم بيضيع
-                    $newCursors[$table] = min($maxSeen, $beforeStart);
+                    // مناخدش وقت أحدث من "قبل البداية بـ 5 دقايق": أي سطر اتعدّل قرب البداية أو وإحنا شغالين
+                    // (حتى لو بعد ما بعتناه، أو حفظه كان لسه بيخلص) بيتبعت تاني المرة الجاية. min بتضمن كده
+                    // التمن: سطور آخر 5 دقايق بتتبعت مرتين، ودي مفيهاش مشكلة لأن السيرفر بيكتب فوقها
+                    $newCursors[$table] = min($maxSeen, $safeCursor);
                 }
             }
 

@@ -17,7 +17,13 @@ class PlantCreateCommand extends Command
 
     public function handle(): int
     {
+        // slug = حروف إنجليزي صغيرة وأرقام وشرطة بس ("Cairo 1" ← "cairo-1")
         $code = Str::slug($this->argument('code'));
+        if ($code === '') {
+            $this->error('الكود لازم يكون حروف إنجليزي أو أرقام (مثلًا cairo-1).');
+
+            return self::FAILURE;
+        }
         $plant = Plant::where('code', $code)->first();
 
         if ($plant && ! $this->option('rotate')) {
@@ -30,6 +36,7 @@ class PlantCreateCommand extends Command
         $token = Str::random(48);
 
         if ($plant) {
+            // مع --rotate الاسم مش بيتغيّر، المفتاح بس
             $plant->update(['token_hash' => Plant::hashToken($token)]);
         } else {
             $plant = Plant::create(['name' => $this->argument('name'), 'code' => $code, 'token_hash' => Plant::hashToken($token)]);

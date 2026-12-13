@@ -17,6 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // اسم قصير للـ middleware بتاعنا: mode:central أو mode:plant
         $middleware->alias(['mode' => EnsureMode::class]);
+
+        // Laravel بيشيل المسافات من أول وآخر أي كلام جاي في الطلب، وبيحوّل الكلام الفاضي لـ null.
+        // ده كويس للفورمز، بس في المزامنة عايزين السطور توصل السيرفر زي ما هي في المحطة بالظبط
+        $isSync = fn (Request $request) => $request->is('api/sync/*');
+        $middleware->trimStrings(except: [$isSync]);
+        $middleware->convertEmptyStringsToNull(except: [$isSync]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
