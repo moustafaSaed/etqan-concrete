@@ -90,5 +90,13 @@ return [
         'fill_date' => 'التاريخ',
         'liters' => 'اللترات',
         'price_per_liter' => 'سعر اللتر',
+        'job_title' => 'الوظيفة',
+        'hire_date' => 'تاريخ التعيين',
+        'monthly_salary' => 'المرتب الشهري',
+        'overtime_hour_rate' => 'سعر ساعة الإضافي',
+        'employee_id' => 'الموظف',
+        'entry_date' => 'التاريخ',
+        'month' => 'الشهر',
+        'pay_date' => 'تاريخ الصرف',
     ],
 ];
