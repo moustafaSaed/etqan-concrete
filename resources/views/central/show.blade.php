@@ -22,9 +22,10 @@
         <p class="rounded-lg bg-white p-6 text-center text-slate-500 shadow">المحطة دي لسه مبعتتش أرقام.</p>
     @else
 
+        {{-- العناوين بتاريخ الملخص نفسه: لو آخر مزامنة كانت امبارح، "النهارده" بتاعتها = امبارح --}}
         @foreach ([
-            'النهارده' => $summary['today'],
-            'الشهر ده (من '.$summary['month']['from'].')' => $summary['month'],
+            ($plant->summaryIsToday() ? 'النهارده' : 'يوم '.$plant->summaryDate().' (آخر يوم وصلت أرقامه)') => $summary['today'],
+            ($plant->summaryIsThisMonth() ? 'الشهر ده' : 'شهر '.substr((string) $summary['month']['from'], 0, 7)).' (من '.$summary['month']['from'].' لحد '.$plant->summaryDate().')' => $summary['month'],
         ] as $title => $period)
             <h2 class="mb-2 mt-6 text-lg font-bold">{{ $title }}</h2>
             <div class="grid gap-4 sm:grid-cols-4">

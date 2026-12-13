@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\AppMode;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,11 +16,13 @@ class EnsureMode
     public function handle(Request $request, Closure $next, string $mode): Response
     {
         // على السيرفر المركزي، أي صفحة من صفحات المحطة (زي الرئيسية بعد الدخول) بتحوّل للوحة المالك
-        if ($mode === 'plant' && config('etqan.mode') === 'central' && $request->isMethod('GET')) {
+        $required = AppMode::from($mode);
+
+        if ($required === AppMode::Plant && AppMode::Central->isActive() && $request->isMethod('GET')) {
             return redirect()->route('central.index');
         }
 
-        abort_unless(config('etqan.mode') === $mode, 404);
+        abort_unless($required->isActive(), 404);
 
         return $next($request);
     }

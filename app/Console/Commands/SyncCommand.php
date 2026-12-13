@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\AppMode;
 use App\Enums\SyncStatus;
 use App\Support\Sync\SyncPusher;
 use Illuminate\Console\Command;
@@ -17,7 +18,7 @@ class SyncCommand extends Command
 
     public function handle(): int
     {
-        if (config('etqan.mode') !== 'plant') {
+        if (! AppMode::Plant->isActive()) {
             $this->error('الأمر ده بيشتغل على جهاز المحطة بس (ETQAN_MODE=plant).');
 
             return self::FAILURE;

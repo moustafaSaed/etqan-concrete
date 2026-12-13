@@ -41,7 +41,8 @@ class SyncController extends Controller
             'data' => json_encode($row, JSON_UNESCAPED_UNICODE),
             'created_at' => $now,
             'updated_at' => $now,
-        ], $request->input('rows')); // input مش $data: الـ validate بيرجّع عمود id بس من كل سطر
+        ], $request->json('rows')); // json مش $data: الـ validate بيرجّع عمود id بس من كل سطر
+        // (وفي bootstrap/app.php قفلنا تنضيف الكلام لروابط المزامنة، عشان السطر يتحفظ زي ما هو بالظبط)
 
         // الـ upsert في حتت صغيرة عشان حدود عدد المتغيرات في قاعدة البيانات
         foreach (array_chunk($records, 200) as $chunk) {
@@ -60,6 +61,8 @@ class SyncController extends Controller
             'ids' => ['present', 'array'],
             'ids.*' => ['array'],
             'summary' => ['required', 'array'],
+            // وقت حساب الملخص لازم يكون موجود: بيه بنعرف أرقام "النهارده" تخص أنهي يوم
+            'summary.generated_at' => ['required', 'date'],
         ]);
 
         // الأرقام نفسها بنتأكد منها بإيدنا مش بالـ validate، لأن القايمة ممكن تبقى عشرات الآلاف وده بيبطّأ الـ validate جدًا
@@ -70,7 +73,7 @@ class SyncController extends Controller
         }
 
         // transaction: المسح والملخص يحصلوا مع بعض أو ميحصلوش خالص
-        $deleted = DB::transaction(function () use ($plant, $data) {
+        $deleted = DB::transaction(function () use ($plant, $data, $request) {
             $deleted = 0;
             foreach ($data['ids'] as $table => $ids) {
                 // جدول مش في القايمة؟ نتجاهله
@@ -87,7 +90,8 @@ class SyncController extends Controller
                 }
             }
 
-            $plant->update(['summary' => $data['summary'], 'last_synced_at' => now()]);
+            // json مش $data['summary']: الـ validate بيرجّع generated_at بس من الملخص
+            $plant->update(['summary' => $request->json('summary'), 'last_synced_at' => now()]);
 
             return $deleted;
         });

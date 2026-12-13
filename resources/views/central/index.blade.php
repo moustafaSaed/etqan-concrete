@@ -20,8 +20,8 @@
             </thead>
             <tbody>
                 @forelse ($plants as $plant)
-                    {{-- ?? '0' = لو المحطة لسه مبعتتش ملخص --}}
-                    @php($s = $plant->summary ?? [])
+                    {{-- ?? 0 = لو المحطة لسه مبعتتش ملخص --}}
+                    @php($s = $plant->summaryData())
                     <tr class="border-t border-slate-200">
                         <td class="p-3 font-medium">
                             <a href="{{ route('central.plants.show', $plant) }}" class="text-blue-700 hover:underline">{{ $plant->name }}</a>
@@ -32,8 +32,9 @@
                         <td @class(['p-3 text-sm', 'text-red-700' => $plant->isStale()])>
                             {{ $plant->last_synced_at?->diffForHumans() ?? 'لسه محصلتش' }}
                         </td>
-                        <td class="p-3">{{ number_format($s['today']['sales'] ?? 0, 2) }}</td>
-                        <td class="p-3">{{ number_format($s['month']['sales'] ?? 0, 2) }}</td>
+                        {{-- لو آخر ملخص مش من النهارده (أو الشهر ده) بنعرض — بدل ما نعرض أرقام يوم قديم على إنها النهارده --}}
+                        <td class="p-3">{{ $plant->summaryIsToday() ? number_format($s['today']['sales'], 2) : '—' }}</td>
+                        <td class="p-3">{{ $plant->summaryIsThisMonth() ? number_format($s['month']['sales'], 2) : '—' }}</td>
                         <td class="p-3">{{ number_format($s['customers']['debt'] ?? 0, 2) }}</td>
                         <td @class(['p-3', 'text-red-700' => str_starts_with($s['cash']['total'] ?? '', '-')])><span dir="ltr">{{ number_format($s['cash']['total'] ?? 0, 2) }}</span></td>
                     </tr>
@@ -43,5 +44,5 @@
             </tbody>
         </table>
     </div>
-    <p class="mt-2 text-sm text-slate-500">الأرقام دي محسوبة على جهاز كل محطة وقت آخر مزامنة. المزامنة الأحمر = عدّى عليها أكتر من يوم.</p>
+    <p class="mt-2 text-sm text-slate-500">الأرقام دي محسوبة على جهاز كل محطة وقت آخر مزامنة. المزامنة الأحمر = عدّى عليها أكتر من يوم. — = المحطة مبعتتش أرقام النهارده (أو الشهر ده) لسه.</p>
 @endsection

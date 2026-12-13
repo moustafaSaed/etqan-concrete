@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\SyncStatus;
 use App\Models\CashAccount;
 use App\Models\Customer;
+use App\Models\Expense;
 use App\Models\Payment;
 use App\Models\Plant;
 use App\Models\PriceList;
+use App\Models\Supplier;
 use App\Models\SyncCursor;
 use App\Models\SyncedRecord;
 use App\Models\SyncRun;
@@ -95,7 +97,8 @@ class SyncTest extends TestCase
         $this->fakeServer();
         $old = Customer::factory()->create();
         $changed = Customer::factory()->create();
-        $this->travel(1)->minutes();
+        // بعد 10 دقايق (أكتر من هامش الأمان) نزامن أول مرة
+        $this->travel(10)->minutes();
         SyncPusher::run();
 
         // بعد ساعة: عميل واحد بس اتعدّل
@@ -159,6 +162,47 @@ class SyncTest extends TestCase
         $this->artisan('etqan:sync')->assertFailed();
     }
 
+    public function test_rows_changed_near_sync_start_are_sent_again(): void
+    {
+        $this->fakeServer();
+        $customer = Customer::factory()->create();
+        // المزامنة بعد دقيقة من التعديل: جوه هامش الأمان (5 دقايق)
+        $this->travel(1)->minutes();
+        SyncPusher::run();
+
+        $this->travel(1)->hours();
+        Http::fake([self::URL.'/*' => Http::response(['ok' => true])]);
+        SyncPusher::run();
+
+        // اتبعت تاني عشان لو حفظه كان لسه بيخلص وقت المزامنة الأولى ميضيعش
+        $this->assertSame([$customer->id], $this->pushedIds()['customers']);
+    }
+
+    public function test_interrupted_run_is_closed_as_failed_on_next_sync(): void
+    {
+        $this->fakeServer();
+        $stuck = SyncRun::create(['started_at' => now()->subHour(), 'status' => SyncStatus::Running]);
+
+        SyncPusher::run();
+
+        $this->assertSame(SyncStatus::Failed, $stuck->fresh()->status);
+        $this->assertStringContainsString('اتقطعت', $stuck->fresh()->error);
+    }
+
+    public function test_batch_size_never_exceeds_server_limit(): void
+    {
+        $this->fakeServer();
+        config(['etqan.sync_batch' => 5000]);
+        Customer::factory()->count(3)->create();
+
+        $this->assertSame(SyncStatus::Success, SyncPusher::run()->status);
+        config(['etqan.sync_batch' => 2]);
+        Http::fake([self::URL.'/*' => Http::response(['ok' => true])]);
+        SyncPusher::run(full: true);
+        // 3 عملاء على دفعتين (2 + 1)
+        $this->assertSame(2, Http::recorded()->filter(fn ($pair) => ($pair[0]['table'] ?? null) === 'customers')->count());
+    }
+
     public function test_summary_numbers_match_plant_reports(): void
     {
         $trip = Trip::factory()->withPump('500')->create(['total' => '8000.00']);
@@ -177,6 +221,27 @@ class SyncTest extends TestCase
         $this->assertSame('7500.00', $summary['customers']['top_debtors'][0]['balance']);
         // الدفعة الكاش دخلت الخزنة
         $this->assertSame('2000.00', $summary['cash']['total']);
+        // الشهر: النقلة القديمة (من شهرين) مش داخلة
+        $this->assertSame(1, $summary['month']['trips']);
+        $this->assertSame('8500.00', $summary['month']['sales']);
+        $this->assertSame('2000.00', $summary['month']['payments']);
+        $this->assertSame('0.00', $summary['month']['expenses']);
+    }
+
+    public function test_summary_month_expenses_and_supplier_debt(): void
+    {
+        $box = CashAccount::first();
+        Expense::factory()->create(['expense_date' => today(), 'amount' => '300.50', 'cash_account_id' => $box->id]);
+        Expense::factory()->create(['expense_date' => today()->subMonth(), 'amount' => '999', 'cash_account_id' => $box->id]);
+        Supplier::factory()->create(['opening_balance' => '1500.25']);
+        // مورد احنا ليناعنده (رصيده بالسالب) مش بيدخل في "علينا للموردين"
+        Supplier::factory()->create(['opening_balance' => '-400']);
+
+        $summary = SyncSummary::build();
+
+        $this->assertSame('300.50', $summary['month']['expenses']);
+        $this->assertSame('1500.25', $summary['suppliers_debt']);
+        $this->assertSame(today()->format('Y-m-d'), substr($summary['generated_at'], 0, 10));
     }
 
     // ===== جهاز المحطة: صفحة المزامنة =====
@@ -239,10 +304,13 @@ class SyncTest extends TestCase
 
         $this->withToken(self::TOKEN)->postJson('/api/sync/push', ['table' => 'customers', 'rows' => [['id' => 1, 'name' => 'أحمد']]])
             ->assertOk()->assertJson(['received' => 1]);
-        $this->withToken(self::TOKEN)->postJson('/api/sync/push', ['table' => 'customers', 'rows' => [['id' => 1, 'name' => 'أحمد علي']]])->assertOk();
+        // المسافات والكلام الفاضي بيتحفظوا زي ما هم (من غير تعديل)
+        $this->withToken(self::TOKEN)->postJson('/api/sync/push', ['table' => 'customers', 'rows' => [['id' => 1, 'name' => 'أحمد علي', 'notes' => '', 'phone' => ' 0100 ']]])->assertOk();
 
         $this->assertSame(1, $plant->records()->count());
         $this->assertSame('أحمد علي', $plant->records()->first()->data['name']);
+        $this->assertSame('', $plant->records()->first()->data['notes']);
+        $this->assertSame(' 0100 ', $plant->records()->first()->data['phone']);
         $this->assertSame('عميل الجيزة', $other->records()->first()->data['name']);
     }
 
@@ -253,7 +321,9 @@ class SyncTest extends TestCase
 
         $this->withToken(self::TOKEN)->postJson('/api/sync/push', ['table' => 'users', 'rows' => [['id' => 1]]])->assertUnprocessable();
         $this->withToken(self::TOKEN)->postJson('/api/sync/push', ['table' => 'customers', 'rows' => [['name' => 'x']]])->assertUnprocessable();
-        $this->withToken(self::TOKEN)->postJson('/api/sync/finish', ['ids' => ['customers' => ['abc']], 'summary' => ['a' => 1]])->assertUnprocessable();
+        $this->withToken(self::TOKEN)->postJson('/api/sync/finish', ['ids' => ['customers' => ['abc']], 'summary' => ['generated_at' => '2026-12-13 10:00:00']])->assertUnprocessable();
+        // ملخص من غير وقت الحساب مرفوض
+        $this->withToken(self::TOKEN)->postJson('/api/sync/finish', ['ids' => [], 'summary' => ['a' => 1]])->assertUnprocessable();
         $this->assertSame(0, SyncedRecord::count());
     }
 
@@ -266,7 +336,7 @@ class SyncTest extends TestCase
         }
 
         // الفاتورة 2 اتلغت في المحطة
-        $this->withToken(self::TOKEN)->postJson('/api/sync/finish', ['ids' => ['invoices' => [1, 3]], 'summary' => ['today' => ['trips' => 4]]])
+        $this->withToken(self::TOKEN)->postJson('/api/sync/finish', ['ids' => ['invoices' => [1, 3]], 'summary' => ['generated_at' => '2026-12-13 10:00:00', 'today' => ['trips' => 4]]])
             ->assertOk()->assertJson(['deleted' => 1]);
 
         $this->assertEqualsCanonicalizing([1, 3], $plant->records()->pluck('record_id')->all());
@@ -300,6 +370,14 @@ class SyncTest extends TestCase
         $this->assertNotNull($plant);
         // نفس الكود تاني من غير --rotate مرفوض
         $this->artisan('etqan:plant-create', ['name' => 'x', 'code' => 'october-6'])->assertFailed();
+        // كود مفيهوش ولا حرف ولا رقم (بيبقى فاضي بعد التحويل) مرفوض
+        $this->artisan('etqan:plant-create', ['name' => 'x', 'code' => '***'])->assertFailed();
+
+        // --rotate: مفتاح جديد، والقديم بيبطل
+        $oldHash = $plant->token_hash;
+        $this->artisan('etqan:plant-create', ['name' => 'x', 'code' => 'October_6', '--rotate' => true])->assertSuccessful();
+        $this->assertNotSame($oldHash, $plant->fresh()->token_hash);
+        $this->assertSame('محطة 6 أكتوبر', $plant->fresh()->name);
     }
 
     // ===== الاتنين مع بعض: المحطة بتبعت والسيرفر بيستقبل (نفس قاعدة البيانات في التيست) =====

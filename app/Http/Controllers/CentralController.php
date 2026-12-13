@@ -40,7 +40,7 @@ class CentralController extends Controller
         return view('central.show', [
             'plant' => $plant,
             // لو المحطة لسه مبعتتش ملخص: array فاضي، والصفحة بتقول كده
-            'summary' => $plant->summary ?? [],
+            'summary' => $plant->summaryData(),
             'trips' => $trips->map(fn (array $trip) => [
                 'date' => substr((string) ($trip['trip_date'] ?? ''), 0, 10),
                 'order_number' => $trip['order_number'] ?? '',

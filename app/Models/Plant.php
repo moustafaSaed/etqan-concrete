@@ -46,6 +46,49 @@ class Plant extends Model
             ->map(fn ($data) => is_string($data) ? json_decode($data, true) : $data)->all();
     }
 
+    // الملخص مكمّل بأصفار لأي رقم ناقص. ليه؟ لو محطة عليها نسخة أقدم أو أحدث من البرنامج بعتت ملخص
+    // ناقص حاجة، صفحة المالك متقعش بخطأ، وتعرض صفر بدل الرقم الناقص
+    public function summaryData(): array
+    {
+        if (empty($this->summary)) {
+            return [];
+        }
+
+        $period = ['trips' => 0, 'quantity' => '0', 'sales' => '0', 'payments' => '0'];
+
+        return array_replace_recursive([
+            'generated_at' => null,
+            'today' => $period,
+            'month' => $period + ['from' => '', 'expenses' => '0'],
+            'customers' => ['debt' => '0', 'debtors' => 0, 'top_debtors' => []],
+            'suppliers_debt' => '0',
+            'suppliers_count' => 0,
+            'cash' => ['total' => '0', 'accounts' => []],
+            'low_stock' => [],
+        ], $this->summary);
+    }
+
+    // اليوم اللي الملخص اتحسب فيه ("2026-12-13")، أو null لو مفيش ملخص
+    public function summaryDate(): ?string
+    {
+        $generatedAt = $this->summary['generated_at'] ?? null;
+
+        return $generatedAt ? substr($generatedAt, 0, 10) : null;
+    }
+
+    // أرقام "النهارده" في الملخص تخص النهارده فعلًا؟ لو المحطة زامنت آخر مرة امبارح بالليل،
+    // "النهارده" بتاعتها = امبارح، ولازم منعرضهاش على إنها النهارده
+    public function summaryIsToday(): bool
+    {
+        return $this->summaryDate() === today()->format('Y-m-d');
+    }
+
+    // وأرقام "الشهر" تخص الشهر ده؟
+    public function summaryIsThisMonth(): bool
+    {
+        return $this->summaryDate() !== null && substr($this->summaryDate(), 0, 7) === today()->format('Y-m');
+    }
+
     // المزامنة متأخرة؟ (آخر مرة من أكتر من يوم، أو عمرها ما حصلت)
     // بنعرض تحذير عشان المالك ميعتمدش على أرقام قديمة وهو فاكرها جديدة
     public function isStale(): bool

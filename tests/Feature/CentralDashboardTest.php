@@ -88,6 +88,33 @@ class CentralDashboardTest extends TestCase
             ->assertSee('لسه مبعتتش أرقام')->assertSee('الأرقام ممكن تكون قديمة');
     }
 
+    public function test_yesterdays_summary_is_not_shown_as_today(): void
+    {
+        // آخر مزامنة امبارح 11:50 بالليل (أقل من يوم، فمش "متأخرة")
+        $this->travelTo(today()->setTime(9, 0));
+        $this->cairo->update([
+            'last_synced_at' => today()->subDay()->setTime(23, 50),
+            'summary' => ['generated_at' => today()->subDay()->format('Y-m-d').' 23:50:00'] + $this->summary(),
+        ]);
+        $this->actingAs($this->owner($this->cairo));
+
+        // مبيعات "النهارده" = — (أرقام امبارح مش بتتعرض على إنها النهارده)، ومبيعات الشهر عادي (نفس الشهر)
+        $this->get('/central')->assertOk()->assertSee('<td class="p-3">—</td>', false);
+        $this->get('/central/plants/'.$this->cairo->id)->assertOk()
+            ->assertSee('يوم '.today()->subDay()->format('Y-m-d'))
+            ->assertDontSee('>النهارده<', false);
+    }
+
+    public function test_incomplete_summary_from_other_version_does_not_break_page(): void
+    {
+        // محطة بنسخة قديمة بعتت جزء من الملخص بس
+        $this->cairo->update(['summary' => ['generated_at' => now()->format('Y-m-d H:i:s'), 'today' => ['trips' => 2]]]);
+        $this->actingAs($this->owner($this->cairo));
+
+        $this->get('/central')->assertOk();
+        $this->get('/central/plants/'.$this->cairo->id)->assertOk()->assertSee('كل الخامات تمام');
+    }
+
     public function test_old_sync_is_flagged_as_stale(): void
     {
         $this->cairo->update(['last_synced_at' => now()->subDays(2)]);
@@ -121,7 +148,8 @@ class CentralDashboardTest extends TestCase
 
     public function test_central_user_command_creates_owner_linked_to_plants(): void
     {
-        $this->artisan('etqan:central-user', ['username' => 'ahmed', 'name' => 'أحمد', '--plant' => ['cairo']])
+        // الكود بيتحوّل بنفس طريقة etqan:plant-create (Cairo ← cairo)
+        $this->artisan('etqan:central-user', ['username' => 'ahmed', 'name' => 'أحمد', '--plant' => ['Cairo']])
             ->expectsQuestion('كلمة السر (8 حروف على الأقل)', 'secret-pass')
             ->assertSuccessful();
 

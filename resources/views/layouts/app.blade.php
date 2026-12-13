@@ -6,7 +6,7 @@
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <div class="flex items-center gap-6">
                 {{-- على السيرفر المركزي: الشعار بيودّي لقايمة المحطات، ومفيش قوايم المحطة --}}
-                @if (config('etqan.mode') === 'central')
+                @if (\App\Enums\AppMode::Central->isActive())
                     <a href="{{ route('central.index') }}" class="text-lg font-bold">{{ config('app.name') }} <span class="text-sm font-normal text-slate-300">لوحة المالك</span></a>
                 @else
                 <a href="{{ route('dashboard') }}" class="text-lg font-bold">{{ config('app.name') }}</a>
