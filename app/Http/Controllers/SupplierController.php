@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Supplier;
+use App\Support\SupplierStatement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// شاشات الموردين. مفيش مسح: المورد عليه مشتريات ودفعات، فبنوقفه بدل المسح
+// شاشات الموردين وكشف حساب كل مورد. مفيش مسح: المورد عليه مشتريات ودفعات، فبنوقفه بدل المسح
 class SupplierController extends Controller
 {
     public function index(Request $request): View
@@ -25,7 +26,27 @@ class SupplierController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        return view('suppliers.index', compact('suppliers', 'search'));
+        return view('suppliers.index', [
+            'suppliers' => $suppliers,
+            'search' => $search,
+            // اللي علينا لكل مورد: [رقم المورد => الرصيد]
+            'balances' => SupplierStatement::allBalances(),
+        ]);
+    }
+
+    // صفحة المورد = كشف حسابه: كل المشتريات والدفعات ومعاها الرصيد، بفلتر فترة
+    public function show(Request $request, Supplier $supplier): View
+    {
+        $filters = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        return view('suppliers.show', [
+            'supplier' => $supplier,
+            'filters' => $filters,
+            'statement' => SupplierStatement::for($supplier, $filters['from'] ?? null, $filters['to'] ?? null),
+        ]);
     }
 
     public function create(): View
