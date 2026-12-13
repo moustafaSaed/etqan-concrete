@@ -6,9 +6,13 @@
 @section('content')
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-2xl font-bold">{{ $customer->name }}</h1>
-        @can('edit-data')
-            <a href="{{ route('customers.edit', $customer) }}" class="rounded bg-slate-200 px-4 py-2 hover:bg-slate-300">تعديل البيانات</a>
-        @endcan
+        <div class="flex gap-2">
+            {{-- كشف الحساب للكل (المالك كمان) --}}
+            <a href="{{ route('customers.statement', $customer) }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">كشف الحساب</a>
+            @can('edit-data')
+                <a href="{{ route('customers.edit', $customer) }}" class="rounded bg-slate-200 px-4 py-2 hover:bg-slate-300">تعديل البيانات</a>
+            @endcan
+        </div>
     </div>
 
     <dl class="mb-6 grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-3">
@@ -49,7 +53,10 @@
             <tbody>
                 @forelse ($projects as $project)
                     <tr class="border-t border-slate-200">
-                        <td class="p-3 font-medium">{{ $project->name }}</td>
+                        <td class="p-3 font-medium">
+                            {{ $project->name }}
+                            <a href="{{ route('customers.statement', ['customer' => $customer, 'project_id' => $project->id]) }}" class="mr-2 text-sm text-blue-700 hover:underline">كشف المشروع</a>
+                        </td>
                         <td class="p-3">{{ $project->location }}</td>
                         {{-- Str::limit بيقص الملاحظة الطويلة عشان الجدول ميبقاش عريض --}}
                         <td class="p-3 text-sm text-slate-600">{{ Str::limit($project->notes, 60) }}</td>
@@ -98,5 +105,4 @@
         </table>
     </div>
 
-    {{-- هنا هيتضاف كشف حساب العميل في PR التقارير --}}
 @endsection
