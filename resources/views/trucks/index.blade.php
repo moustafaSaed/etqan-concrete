@@ -25,8 +25,8 @@
             <tbody>
                 @forelse ($trucks as $truck)
                     <tr class="border-t border-slate-200">
-                        <td class="p-3 font-medium">{{ $truck->code ?: '—' }}</td>
-                        <td class="p-3">{{ $truck->plate_number }}</td>
+                        <td class="p-3 font-medium"><a href="{{ route('trucks.show', $truck) }}" class="text-blue-700 hover:underline">{{ $truck->code ?: '—' }}</a></td>
+                        <td class="p-3"><a href="{{ route('trucks.show', $truck) }}" class="hover:underline">{{ $truck->plate_number }}</a></td>
                         <td class="p-3">{{ $truck->capacity_m3 !== null ? ($truck->capacity_m3 + 0).' م³' : '—' }}</td>
                         <td class="p-3">
                             @if ($truck->is_active)

@@ -78,9 +78,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('supplier-payments', SupplierPaymentController::class)->only(['create', 'store', 'edit', 'update']);
         Route::resource('stock-adjustments', StockAdjustmentController::class)->only(['create', 'store', 'edit', 'update']);
         // حفظ وصفة الخلطة (صفحة الوصفة نفسها متاحة للكل تحت، والمالك بيشوفها من غير زرار حفظ)
+        Route::put('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'update'])->name('mix-types.recipe.update');
+
         // المرحلة الرابعة: الأسطول
         Route::resource('fuel-fills', FuelFillController::class)->only(['create', 'store', 'edit', 'update']);
-        Route::put('/mix-types/{mixType}/recipe', [MixRecipeController::class, 'update'])->name('mix-types.recipe.update');
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -89,7 +90,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('customers', CustomerController::class)->only(['index', 'show']);
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/price-lists', [PriceListController::class, 'index'])->name('price-lists.index');
-    Route::get('/trucks', [TruckController::class, 'index'])->name('trucks.index');
+    // index + show (صفحة العربية بأرقامها)
+    Route::resource('trucks', TruckController::class)->only(['index', 'show']);
     Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
     Route::get('/fuel-fills', [FuelFillController::class, 'index'])->name('fuel-fills.index');
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
@@ -116,4 +118,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/cash-daily', [ReportController::class, 'cashDaily'])->name('reports.cash-daily');
     Route::get('/reports/supplier-debts', [ReportController::class, 'supplierDebts'])->name('reports.supplier-debts');
     Route::get('/reports/stock', [ReportController::class, 'stock'])->name('reports.stock');
+    Route::get('/reports/fleet', [ReportController::class, 'fleet'])->name('reports.fleet');
 });

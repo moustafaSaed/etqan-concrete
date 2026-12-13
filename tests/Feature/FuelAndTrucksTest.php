@@ -104,6 +104,15 @@ class FuelAndTrucksTest extends TestCase
             ->assertSessionHasErrors(['fill_date', 'truck_id', 'liters', 'price_per_liter', 'supplier_id']);
         $this->post('/fuel-fills', $this->fillData(['cash_account_id' => '']))->assertSessionHasErrors(['cash_account_id']);
         $this->post('/fuel-fills', $this->fillData(['paid_by' => 'gift']))->assertSessionHasErrors(['paid_by']);
+        $this->post('/fuel-fills', $this->fillData(['price_per_liter' => '0']))->assertSessionHasErrors(['price_per_liter']);
+    }
+
+    public function test_inactive_truck_is_not_preselected_and_has_no_fuel_button(): void
+    {
+        $this->truck->update(['is_active' => false]);
+
+        $this->get("/fuel-fills/create?truck_id={$this->truck->id}")->assertOk()->assertViewHas('fill', fn ($fill) => $fill->truck_id === null);
+        $this->get("/trucks/{$this->truck->id}")->assertOk()->assertDontSee('+ تموين سولار');
     }
 
     public function test_fuel_list_totals_and_create_form_suggests_last_price(): void

@@ -10,7 +10,7 @@
         <p class="rounded bg-yellow-50 p-4 text-yellow-800">لازم تضيف عربية الأول. <a href="{{ route('trucks.create') }}" class="font-medium underline">إضافة عربية</a></p>
     @else
         {{-- طريقة الدفع الحالية: لو التموين عليه مورد يبقى آجل، غير كده كاش --}}
-        @php($paidBy = old('paid_by', $fill->supplier_id ? 'credit' : 'cash'))
+        @php($paidBy = old('paid_by', $fill->supplier_id ? \App\Enums\FuelPaymentMethod::Credit->value : \App\Enums\FuelPaymentMethod::Cash->value))
 
         <form method="POST"
               action="{{ $fill->exists ? route('fuel-fills.update', $fill) : route('fuel-fills.store') }}"
@@ -48,7 +48,7 @@
                 </div>
                 <div>
                     <label for="price_per_liter" class="mb-1 block text-sm font-medium">سعر اللتر</label>
-                    <input id="price_per_liter" name="price_per_liter" type="number" step="0.01" min="0" required
+                    <input id="price_per_liter" name="price_per_liter" type="number" step="0.01" min="0.01" required
                            value="{{ old('price_per_liter', $fill->price_per_liter) }}"
                            class="w-full rounded border border-slate-300 px-3 py-2">
                     @include('partials.field-error', ['field' => 'price_per_liter'])
@@ -68,8 +68,8 @@
                 <div class="space-y-3">
                     <div>
                         <label class="flex items-center gap-2">
-                            <input type="radio" name="paid_by" value="cash" @checked($paidBy === 'cash')>
-                            كاش من خزنة
+                            <input type="radio" name="paid_by" value="{{ \App\Enums\FuelPaymentMethod::Cash->value }}" @checked($paidBy === \App\Enums\FuelPaymentMethod::Cash->value)>
+                            {{ \App\Enums\FuelPaymentMethod::Cash->label() }}
                         </label>
                         <select name="cash_account_id" aria-label="الخزنة" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
                             <option value="">اختار الخزنة</option>
@@ -81,8 +81,8 @@
                     </div>
                     <div>
                         <label class="flex items-center gap-2">
-                            <input type="radio" name="paid_by" value="credit" @checked($paidBy === 'credit')>
-                            آجل على مورد (البنزينة)
+                            <input type="radio" name="paid_by" value="{{ \App\Enums\FuelPaymentMethod::Credit->value }}" @checked($paidBy === \App\Enums\FuelPaymentMethod::Credit->value)>
+                            {{ \App\Enums\FuelPaymentMethod::Credit->label() }}
                         </label>
                         <select name="supplier_id" aria-label="المورد" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
                             <option value="">اختار المورد</option>

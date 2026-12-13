@@ -44,6 +44,7 @@
                             'reports.debts' => 'مديونيات العملاء',
                             'reports.supplier-debts' => 'مديونيات الموردين',
                             'reports.stock' => 'المخزن',
+                            'reports.fleet' => 'الأسطول',
                         ],
                     ] as $group => $links)
                         {{-- التقارير كلها بتبدأ بـ "reports." فبنقارن اسم الـ route كامل، عشان ميتلوّنوش كلهم مع بعض

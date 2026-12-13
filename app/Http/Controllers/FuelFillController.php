@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CashAccountType;
+use App\Enums\FuelPaymentMethod;
 use App\Models\CashAccount;
 use App\Models\FuelFill;
 use App\Models\Supplier;
@@ -45,11 +46,13 @@ class FuelFillController extends Controller
     public function create(Request $request): View
     {
         // آخر سعر لتر اتسجّل: غالبًا هو نفس السعر النهارده، فبنكتبه لوحده
+        // (ولو العربية اللي في الرابط موقوفة منختارهاش، لأن الحفظ هيرفضها)
+        $truckId = Truck::active()->whereKey($request->integer('truck_id'))->value('id');
         $lastPrice = FuelFill::orderByDesc('fill_date')->orderByDesc('id')->value('price_per_liter');
 
         return $this->form(new FuelFill([
             'fill_date' => today(),
-            'truck_id' => $request->integer('truck_id') ?: null,
+            'truck_id' => $truckId,
             'price_per_liter' => $lastPrice,
             'cash_account_id' => CashAccount::active()->where('type', CashAccountType::Cash)->orderBy('id')->value('id'),
         ]));
@@ -92,10 +95,10 @@ class FuelFillController extends Controller
             'truck_id' => ['required', 'integer', Rule::exists('trucks', 'id')
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $fill?->truck_id))],
             'liters' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:99999'],
-            'price_per_liter' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999'],
+            'price_per_liter' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999'],
             'odometer' => ['nullable', 'integer', 'min:0', 'max:9999999'],
-            // اتدفع إزاي: "cash" من خزنة أو "credit" آجل على مورد
-            'paid_by' => ['required', Rule::in(['cash', 'credit'])],
+            // اتدفع إزاي: كاش من خزنة أو آجل على مورد (Enum FuelPaymentMethod)
+            'paid_by' => ['required', Rule::enum(FuelPaymentMethod::class)],
             // الخزنة مطلوبة بس للكاش، والمورد مطلوب بس للآجل
             'cash_account_id' => ['nullable', 'required_if:paid_by,cash', 'integer', Rule::exists('cash_accounts', 'id')
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $fill?->cash_account_id))],
@@ -105,7 +108,7 @@ class FuelFillController extends Controller
         ], [], ['paid_by' => 'طريقة الدفع', 'odometer' => 'العداد']);
 
         // واحدة بس من الاتنين بتتحفظ: لو كاش نشيل المورد، ولو آجل نشيل الخزنة
-        if ($data['paid_by'] === 'cash') {
+        if (FuelPaymentMethod::from($data['paid_by']) === FuelPaymentMethod::Cash) {
             $data['supplier_id'] = null;
         } else {
             $data['cash_account_id'] = null;
