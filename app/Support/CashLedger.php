@@ -4,12 +4,14 @@ namespace App\Support;
 
 use App\Enums\CashDirection;
 use App\Enums\CashMovementKind;
+use App\Enums\PayrollEntryType;
 use App\Models\CashAccount;
 use App\Models\CashTransaction;
 use App\Models\CashTransfer;
 use App\Models\Expense;
 use App\Models\FuelFill;
 use App\Models\Payment;
+use App\Models\PayrollEntry;
 use App\Models\SupplierPayment;
 use Brick\Math\BigDecimal;
 
@@ -17,7 +19,7 @@ use Brick\Math\BigDecimal;
 //
 // القاعدة:
 // رصيد الخزنة = الرصيد الافتتاحي + دفعات العملاء + الوارد اليدوي + التحويلات الداخلة
-//             − المصروفات − دفعات الموردين − السولار الكاش − المنصرف اليدوي − التحويلات الخارجة
+//             − المصروفات − دفعات الموردين − السولار الكاش − سلف الموظفين − المنصرف اليدوي − التحويلات الخارجة
 //
 // زي كشف حساب العميل بالظبط: كل حركة ليها "أثر" (effect) بالإشارة
 // موجب = فلوس دخلت الخزنة، سالب = فلوس خرجت
@@ -132,6 +134,14 @@ class CashLedger
             ->select('cash_account_id', 'total')->cursor();
         foreach ($fuelFills as $fill) {
             $add($fill->cash_account_id, (string) BigDecimal::of($fill->total)->negated());
+        }
+
+        // سلف الموظفين (بتخرج من الخزنة يوم ما تتسجّل)
+        $advances = PayrollEntry::query()->where('type', PayrollEntryType::Advance)->whereNotNull('cash_account_id')
+            ->when($upTo, fn ($q) => $q->whereDate('entry_date', '<=', $upTo))
+            ->select('cash_account_id', 'amount')->cursor();
+        foreach ($advances as $advance) {
+            $add($advance->cash_account_id, (string) BigDecimal::of($advance->amount)->negated());
         }
 
         $transactions = CashTransaction::query()
@@ -266,7 +276,19 @@ class CashLedger
             ];
         }
 
-        // 5) الوارد والمنصرف اليدوي
+        // 5) سلف الموظفين اللي خرجت من الخزنة دي
+        $advances = PayrollEntry::with('employee')->where('type', PayrollEntryType::Advance)->where('cash_account_id', $account->id)->get();
+        foreach ($advances as $advance) {
+            $movements[] = [
+                'date' => $advance->entry_date,
+                'kind' => CashMovementKind::EmployeeAdvance,
+                'model' => $advance,
+                'description' => $advance->employee->name.($advance->description ? " — {$advance->description}" : ''),
+                'effect' => (string) BigDecimal::of($advance->amount)->negated(),
+            ];
+        }
+
+        // 6) الوارد والمنصرف اليدوي
         foreach (CashTransaction::where('cash_account_id', $account->id)->get() as $transaction) {
             $movements[] = [
                 'date' => $transaction->transaction_date,
@@ -277,7 +299,7 @@ class CashLedger
             ];
         }
 
-        // 6) التحويلات: الخارجة من الخزنة دي، والداخلة ليها
+        // 7) التحويلات: الخارجة من الخزنة دي، والداخلة ليها
         $transfers = CashTransfer::with(['fromAccount', 'toAccount'])
             ->where(fn ($q) => $q->where('from_account_id', $account->id)->orWhere('to_account_id', $account->id))
             ->get();

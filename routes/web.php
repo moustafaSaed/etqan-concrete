@@ -8,6 +8,7 @@ use App\Http\Controllers\CashTransferController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FuelFillController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\MixRecipeController;
 use App\Http\Controllers\MixTypeController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PayrollEntryController;
 use App\Http\Controllers\PriceListController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseController;
@@ -82,6 +84,10 @@ Route::middleware('auth')->group(function () {
 
         // المرحلة الرابعة: الأسطول
         Route::resource('fuel-fills', FuelFillController::class)->only(['create', 'store', 'edit', 'update']);
+
+        // المرحلة الخامسة: المرتبات
+        Route::resource('employees', EmployeeController::class)->only(['create', 'store', 'edit', 'update']);
+        Route::resource('payroll-entries', PayrollEntryController::class)->only(['create', 'store', 'edit', 'update']);
     });
 
     // 2) شاشات العرض: للكل (مدخل البيانات والمالك)
@@ -94,6 +100,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('trucks', TruckController::class)->only(['index', 'show']);
     Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
     Route::get('/fuel-fills', [FuelFillController::class, 'index'])->name('fuel-fills.index');
+    // index + show (صفحة الموظف)
+    Route::resource('employees', EmployeeController::class)->only(['index', 'show']);
+    Route::get('/payroll-entries', [PayrollEntryController::class, 'index'])->name('payroll-entries.index');
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
     Route::resource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');

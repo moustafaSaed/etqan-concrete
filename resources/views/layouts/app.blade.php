@@ -40,6 +40,10 @@
                             'trucks.index' => 'العربيات',
                             'drivers.index' => 'السواقين',
                         ],
+                        'المرتبات' => [
+                            'payroll-entries.index' => 'حركات المرتبات',
+                            'employees.index' => 'الموظفين',
+                        ],
                         'التقارير' => [
                             'reports.debts' => 'مديونيات العملاء',
                             'reports.supplier-debts' => 'مديونيات الموردين',

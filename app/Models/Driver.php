@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-// سواق. مبدئي لحد مرحلة الرواتب
+// سواق. لو ليه مرتب بيتسجّل كموظف ويتربط بيه (employees.driver_id)
 #[Fillable(['name', 'phone', 'is_active'])]
 class Driver extends Model
 {
@@ -24,5 +25,11 @@ class Driver extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
+    }
+
+    // الموظف المربوط بالسواق ده (عشان المرتب)، لو فيه
+    public function employee(): HasOne
+    {
+        return $this->hasOne(Employee::class);
     }
 }

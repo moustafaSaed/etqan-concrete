@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\PayrollEntryType;
+use App\Models\Employee;
+use App\Models\PayrollEntry;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+use Illuminate\Support\Carbon;
+
+// حسابات المرتبات كلها في مكان واحد
+//
+// الصافي = المرتب الأساسي + الإضافي + الحوافز − الغياب − الخصومات − السلف
+class Payroll
+{
+    // عدد أيام الشهر في حساب يوم الغياب (قرار افتراضي: 30 يوم دايمًا)
+    public const DAYS_PER_MONTH = 30;
+
+    // مبلغ حركة بالعدد:
+    // - إضافي = الساعات × سعر ساعة الإضافي
+    // - غياب = الأيام × (المرتب الشهري ÷ 30)
+    // بنقسم بدقة عالية الأول وبعدين نقرّب النتيجة النهائية لأقرب قرش
+    public static function amountFor(PayrollEntryType $type, Employee $employee, string $quantity): string
+    {
+        return match ($type) {
+            PayrollEntryType::Overtime => Money::multiply($quantity, $employee->overtime_hour_rate),
+            PayrollEntryType::Absence => (string) BigDecimal::of($employee->monthly_salary)
+                ->dividedBy(self::DAYS_PER_MONTH, 10, RoundingMode::HalfUp)
+                ->multipliedBy($quantity)
+                ->toScale(2, RoundingMode::HalfUp),
+            default => throw new \InvalidArgumentException('النوع ده مبلغه بيتكتب يدوي'),
+        };
+    }
+
+    // "2026-12" ← أول وآخر يوم في الشهر ["2026-12-01", "2026-12-31"]
+    public static function monthRange(string $month): array
+    {
+        $start = Carbon::createFromFormat('Y-m-d', "{$month}-01")->startOfDay();
+
+        return [$start->format('Y-m-d'), $start->copy()->endOfMonth()->format('Y-m-d')];
+    }
+
+    // سطر مرتب موظف من حركاته: [base_salary, overtime, bonuses, absence, deductions, advances, net]
+    // $entries = حركات الموظف ده في الشهر
+    public static function line(Employee $employee, iterable $entries): array
+    {
+        // نجمع كل نوع لوحده
+        $sums = [];
+        foreach (PayrollEntryType::cases() as $type) {
+            $sums[$type->value] = BigDecimal::zero();
+        }
+        foreach ($entries as $entry) {
+            $sums[$entry->type->value] = $sums[$entry->type->value]->plus($entry->amount);
+        }
+
+        $base = BigDecimal::of($employee->monthly_salary);
+        $net = $base
+            ->plus($sums[PayrollEntryType::Overtime->value])
+            ->plus($sums[PayrollEntryType::Bonus->value])
+            ->minus($sums[PayrollEntryType::Absence->value])
+            ->minus($sums[PayrollEntryType::Deduction->value])
+            ->minus($sums[PayrollEntryType::Advance->value]);
+
+        return [
+            'base_salary' => AccountStatement::money($base),
+            'overtime' => AccountStatement::money($sums[PayrollEntryType::Overtime->value]),
+            'bonuses' => AccountStatement::money($sums[PayrollEntryType::Bonus->value]),
+            'absence' => AccountStatement::money($sums[PayrollEntryType::Absence->value]),
+            'deductions' => AccountStatement::money($sums[PayrollEntryType::Deduction->value]),
+            'advances' => AccountStatement::money($sums[PayrollEntryType::Advance->value]),
+            'net' => AccountStatement::money($net),
+        ];
+    }
+
+    // معاينة مسير شهر قبل الصرف: سطر لكل موظف شغال + أي موظف موقوف ليه حركات مفتوحة في الشهر
+    // بيرجّع: lines (كل سطر فيه employee + الأرقام + entries) و total_net
+    public static function preview(string $month): array
+    {
+        [$from, $to] = self::monthRange($month);
+
+        // الحركات المفتوحة (اللي لسه متصرفتش) في الشهر ده، متقسّمة على الموظفين
+        $entries = PayrollEntry::query()
+            ->whereNull('payroll_run_id')
+            ->whereDate('entry_date', '>=', $from)
+            ->whereDate('entry_date', '<=', $to)
+            ->orderBy('entry_date')
+            ->get()
+            ->groupBy('employee_id');
+
+        $employees = Employee::where('is_active', true)
+            ->orWhereIn('id', $entries->keys())
+            ->orderBy('name')
+            ->get();
+
+        $lines = [];
+        $total = BigDecimal::zero();
+        foreach ($employees as $employee) {
+            $employeeEntries = $entries->get($employee->id, collect());
+            $line = self::line($employee, $employeeEntries);
+            $lines[] = ['employee' => $employee, 'entries' => $employeeEntries] + $line;
+            $total = $total->plus($line['net']);
+        }
+
+        return ['lines' => $lines, 'total_net' => AccountStatement::money($total)];
+    }
+}
