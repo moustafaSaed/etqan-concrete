@@ -1,0 +1,28 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+// الـ Seeder بيحط بيانات أولية في قاعدة البيانات
+// بيشتغل بالأمر: php artisan db:seed
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        // firstOrCreate: لو المستخدم موجود ميعملوش تاني، فتقدر تشغّل الأمر أكتر من مرة بأمان
+        User::firstOrCreate(['username' => 'entry'], [
+            'name' => 'مدخل البيانات',
+            'role' => UserRole::DataEntry,
+            'password' => 'password', // ⚠️ غيّرها بعد أول دخول على أي جهاز حقيقي
+        ]);
+
+        User::firstOrCreate(['username' => 'owner'], [
+            'name' => 'صاحب المحطة',
+            'role' => UserRole::Owner,
+            'password' => 'password', // ⚠️ غيّرها بعد أول دخول
+        ]);
+    }
+}

@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+
+/* بنقول لـ Tailwind يدوّر على الكلاسات المستخدمة في ملفات الـ Blade */
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    /* خطوط موجودة على ويندوز أصلًا وبتدعم العربي، فمش محتاجين نت */
+    --font-sans: 'Segoe UI', Tahoma, 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+}
