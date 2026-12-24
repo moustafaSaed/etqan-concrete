@@ -1,4 +1,5 @@
 {{-- فورم حركة مرتب: إضافي (ساعات)، غياب (أيام)، حافز، خصم، سلفة (مبلغ) --}}
+{{-- جاية من: PayrollEntryController::create()، PayrollEntryController::edit() ← الفورم بيتبعت لـ: PayrollEntryController::store()، PayrollEntryController::update() --}}
 @extends('layouts.app')
 
 @section('title', $entry->exists ? 'تعديل حركة مرتب' : 'حركة مرتب جديدة')
@@ -12,7 +13,9 @@
         <form method="POST"
               action="{{ $entry->exists ? route('payroll-entries.update', $entry) : route('payroll-entries.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($entry->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">

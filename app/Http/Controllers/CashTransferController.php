@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات التحويل بين الخزن. مفيش مسح: الغلط بيتعدّل
+// السكة: routes/modules/cash.php ← الكنترولر ده ← الشاشات: cash-transfers.form، cash-transfers.index
 class CashTransferController extends Controller
 {
     public function index(): View

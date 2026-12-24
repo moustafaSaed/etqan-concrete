@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // عربية (خلاط): نقلاتها وسولارها وصيانتها بتظهر في تقرير الأسطول
+// الجدول: trucks ← شاشاته في: TruckController
 #[Fillable(['plate_number', 'code', 'capacity_m3', 'is_active', 'notes'])]
 class Truck extends Model
 {

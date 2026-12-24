@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureMode;
+use App\Http\Middleware\EnsureModule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,8 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // اسم قصير للـ middleware بتاعنا: mode:central أو mode:plant
-        $middleware->alias(['mode' => EnsureMode::class]);
+        // أسماء قصيرة للـ middleware بتاعنا: mode:central أو mode:plant، و module:payroll
+        $middleware->alias(['mode' => EnsureMode::class, 'module' => EnsureModule::class]);
 
         // Laravel بيشيل المسافات من أول وآخر أي كلام جاي في الطلب، وبيحوّل الكلام الفاضي لـ null.
         // ده كويس للفورمز، بس في المزامنة عايزين السطور توصل السيرفر زي ما هي في المحطة بالظبط

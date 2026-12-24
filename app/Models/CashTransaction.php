@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // وارد أو منصرف يدوي في خزنة
+// الجدول: cash_transactions ← شاشاته في: CashTransactionController
 #[Fillable(['transaction_date', 'cash_account_id', 'direction', 'amount', 'description', 'notes'])]
 class CashTransaction extends Model
 {

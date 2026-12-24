@@ -1,4 +1,5 @@
 {{-- تقرير مديونيات الموردين: اللي علينا لكل مورد، الأكبر فوق --}}
+{{-- جاية من: MaterialReportController::supplierDebts() --}}
 @extends('layouts.app')
 
 @section('title', 'مديونيات الموردين')

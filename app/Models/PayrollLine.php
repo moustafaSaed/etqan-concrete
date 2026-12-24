@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // سطر في المسير = قسيمة مرتب موظف في شهر (الأرقام محفوظة وقت الصرف)
+// الجدول: payroll_lines
 #[Fillable(['payroll_run_id', 'employee_id', 'base_salary', 'overtime', 'bonuses', 'absence', 'deductions', 'advances', 'net'])]
 class PayrollLine extends Model
 {

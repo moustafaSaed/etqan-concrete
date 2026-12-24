@@ -1,4 +1,5 @@
 {{-- تقرير المديونيات: كل العملاء اللي رصيدهم مش صفر، الأكبر فوق --}}
+{{-- جاية من: ReportController::debts() --}}
 @extends('layouts.app')
 
 @section('title', 'المديونيات')

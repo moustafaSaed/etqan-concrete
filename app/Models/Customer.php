@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // العميل أو المقاول
+// الجدول: customers ← شاشاته في: CustomerController
 #[Fillable(['name', 'phone', 'address', 'notes'])]
 class Customer extends Model
 {

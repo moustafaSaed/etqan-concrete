@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // دفعة لمورد: بتقلّل اللي علينا له، وبتخرج من خزنة
+// الجدول: supplier_payments ← شاشاته في: SupplierPaymentController
 #[Fillable(['payment_date', 'supplier_id', 'cash_account_id', 'amount', 'method', 'reference', 'notes'])]
 class SupplierPayment extends Model
 {

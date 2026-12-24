@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات الوارد والمنصرف اليدوي. مفيش مسح: الغلط بيتعدّل
+// السكة: routes/modules/cash.php ← الكنترولر ده ← الشاشات: cash-transactions.form، cash-transactions.index
 class CashTransactionController extends Controller
 {
     public function index(): View

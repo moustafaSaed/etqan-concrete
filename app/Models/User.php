@@ -12,6 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 // الأعمدة اللي مسموح نملاها مرة واحدة بـ User::create([...])
+// الجدول: users
 #[Fillable(['name', 'username', 'role', 'is_active', 'password'])]
 // الأعمدة اللي متظهرش أبدًا لو حوّلنا المستخدم لـ JSON
 #[Hidden(['password', 'remember_token'])]

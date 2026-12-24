@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل موظف --}}
+{{-- جاية من: EmployeeController::create()، EmployeeController::edit() ← الفورم بيتبعت لـ: EmployeeController::store()، EmployeeController::update() --}}
 @extends('layouts.app')
 
 @section('title', $employee->exists ? 'تعديل موظف' : 'موظف جديد')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $employee->exists ? route('employees.update', $employee) : route('employees.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($employee->exists) @method('PUT') @endif
 
         <div class="grid gap-4 sm:grid-cols-2">

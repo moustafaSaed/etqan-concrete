@@ -1,4 +1,5 @@
 {{-- فورم تسجيل أو تعديل تعديل على حساب عميل --}}
+{{-- جاية من: AccountAdjustmentController::create()، AccountAdjustmentController::edit() ← الفورم بيتبعت لـ: AccountAdjustmentController::store()، AccountAdjustmentController::update() --}}
 @extends('layouts.app')
 
 @section('title', $adjustment->exists ? 'تعديل حركة على الحساب' : 'تعديل جديد على الحساب')
@@ -12,7 +13,9 @@
         <form method="POST"
               action="{{ $adjustment->exists ? route('adjustments.update', $adjustment) : route('adjustments.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($adjustment->exists) @method('PUT') @endif
 
             @include('partials.customer-project-fields', ['customerId' => $adjustment->customer_id, 'projectId' => $adjustment->project_id])

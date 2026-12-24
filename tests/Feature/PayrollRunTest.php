@@ -10,6 +10,7 @@ use App\Models\PayrollRun;
 use App\Models\User;
 use App\Support\CashLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 // تيستات مسير المرتبات: المعاينة، الصرف من الخزنة، قفل الشهر، الإلغاء
@@ -38,7 +39,7 @@ class PayrollRunTest extends TestCase
         return PayrollEntry::factory()->create(['employee_id' => $employee->id, 'type' => $type, 'amount' => $amount, 'entry_date' => $date] + $extra);
     }
 
-    private function runPayroll(string $month = '2026-12'): \Illuminate\Testing\TestResponse
+    private function runPayroll(string $month = '2026-12'): TestResponse
     {
         return $this->post('/payroll-runs', ['month' => $month, 'pay_date' => '2026-12-31', 'cash_account_id' => $this->box->id]);
     }

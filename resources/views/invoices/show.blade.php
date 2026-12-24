@@ -1,4 +1,5 @@
 {{-- صفحة الفاتورة: جاهزة للطباعة --}}
+{{-- جاية من: InvoiceController::show() --}}
 @extends('layouts.app')
 
 @section('title', 'فاتورة رقم '.$invoice->id)

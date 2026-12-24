@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 // شاشات العملاء: القايمة (مع بحث)، وصفحة العميل، والإضافة، والتعديل
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: customers.form، customers.index، customers.show
 class CustomerController extends Controller
 {
     public function index(Request $request): View

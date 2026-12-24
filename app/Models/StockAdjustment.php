@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // تسوية جرد: كمية بالإشارة (+ لقينا أكتر، − لقينا أقل) وسببها
+// الجدول: stock_adjustments ← شاشاته في: StockAdjustmentController
 #[Fillable(['adjustment_date', 'material_id', 'quantity', 'reason', 'notes'])]
 class StockAdjustment extends Model
 {

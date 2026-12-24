@@ -1,4 +1,5 @@
 {{-- تقرير الخزنة اليومي: رصيد أول اليوم + الوارد − المنصرف = رصيد آخر اليوم، لكل خزنة --}}
+{{-- جاية من: ReportController::cashDaily() --}}
 @extends('layouts.app')
 
 @section('title', 'الخزنة يوم '.$date)

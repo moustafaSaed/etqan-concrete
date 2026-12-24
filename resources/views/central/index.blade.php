@@ -1,4 +1,5 @@
 {{-- (السيرفر المركزي) لوحة المالك: المحطات بتاعتك --}}
+{{-- جاية من: CentralController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'المحطات')
@@ -19,6 +20,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($plants as $plant)
                     {{-- ?? 0 = لو المحطة لسه مبعتتش ملخص --}}
                     @php($s = $plant->summaryData())

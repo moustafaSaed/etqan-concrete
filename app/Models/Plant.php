@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 // (السيرفر المركزي) محطة من المحطات اللي بتبعتلنا بياناتها
+// الجدول: plants
 #[Fillable(['name', 'code', 'token_hash', 'is_active', 'last_synced_at', 'summary', 'notes'])]
 // المفتاح المتشفّر ميظهرش أبدًا لو حوّلنا المحطة لـ JSON
 #[Hidden(['token_hash'])]

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Plant;
 use App\Models\SyncedRecord;
+use App\Support\Modules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +13,7 @@ use Illuminate\Validation\Rule;
 
 // (السيرفر المركزي) استقبال البيانات من المحطات
 // المحطة بتبعت المفتاح بتاعها في كل طلب، ومنه بنعرف هي مين
+// السكة: routes/api.php ← الكنترولر ده ← رد JSON
 class SyncController extends Controller
 {
     // أقصى عدد سطور في الطلب الواحد، عشان محدش يبعت طلب ضخم يوقّع السيرفر
@@ -23,8 +25,8 @@ class SyncController extends Controller
         $plant = $this->plant($request);
 
         $data = $request->validate([
-            // اسم الجدول لازم يكون من القايمة اللي في config/etqan.php بس
-            'table' => ['required', 'string', Rule::in(config('etqan.sync_tables'))],
+            // اسم الجدول لازم يكون من القايمة اللي في config/modules.php (sync_tables) بس
+            'table' => ['required', 'string', Rule::in(Modules::syncTables())],
             'rows' => ['present', 'array', 'max:'.self::MAX_ROWS],
             // كل سطر لازم يكون ليه رقم (id) صحيح
             'rows.*' => ['array'],
@@ -77,7 +79,7 @@ class SyncController extends Controller
             $deleted = 0;
             foreach ($data['ids'] as $table => $ids) {
                 // جدول مش في القايمة؟ نتجاهله
-                if (! in_array($table, config('etqan.sync_tables'), true)) {
+                if (! in_array($table, Modules::syncTables(), true)) {
                     continue;
                 }
 

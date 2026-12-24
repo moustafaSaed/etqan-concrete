@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // سطر في وصفة خلطة: خامة واحدة وكميتها لكل متر مكعب
+// الجدول: mix_materials
 #[Fillable(['mix_type_id', 'material_id', 'quantity_per_m3'])]
 class MixMaterial extends Model
 {

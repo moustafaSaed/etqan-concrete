@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // موظف: ليه مرتب شهري وسعر ساعة إضافي، وحركات مرتب (إضافي، غياب، حافز، خصم، سلفة)
+// الجدول: employees ← شاشاته في: EmployeeController
 #[Fillable(['name', 'job_title', 'phone', 'hire_date', 'monthly_salary', 'overtime_hour_rate', 'driver_id', 'is_active', 'notes'])]
 class Employee extends Model
 {

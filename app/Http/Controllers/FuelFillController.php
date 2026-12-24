@@ -8,6 +8,7 @@ use App\Models\CashAccount;
 use App\Models\FuelFill;
 use App\Models\Supplier;
 use App\Models\Truck;
+use App\Support\Modules;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +16,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات تموين السولار. مفيش مسح: لو تموين اتسجّل غلط بيتعدّل
+// السكة: routes/modules/fleet.php ← الكنترولر ده ← الشاشات: fuel-fills.form، fuel-fills.index
 class FuelFillController extends Controller
 {
     // القايمة بفلتر (فترة، عربية) وإجمالي اللترات والفلوس
@@ -77,10 +79,16 @@ class FuelFillController extends Controller
         return redirect()->route('fuel-fills.index')->with('success', 'اتعدّل التموين');
     }
 
+    private function creditAllowed(?FuelFill $fill): bool
+    {
+        return Modules::enabled('materials') || $fill?->supplier_id !== null;
+    }
+
     private function form(FuelFill $fill): View
     {
         return view('fuel-fills.form', [
             'fill' => $fill,
+            'creditAllowed' => $this->creditAllowed($fill), // نعرض اختيار "آجل على مورد"؟
             // الشغالين بس، بالإضافة للي التموين ده عليه
             'trucks' => Truck::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $fill->truck_id))->orderBy('code')->orderBy('plate_number')->get(),
             'accounts' => CashAccount::where(fn ($q) => $q->where('is_active', true)->orWhere('id', $fill->cash_account_id))->orderBy('name')->get(),
@@ -98,7 +106,9 @@ class FuelFillController extends Controller
             'price_per_liter' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999'],
             'odometer' => ['nullable', 'integer', 'min:0', 'max:9999999'],
             // اتدفع إزاي: كاش من خزنة أو آجل على مورد (Enum FuelPaymentMethod)
-            'paid_by' => ['required', Rule::enum(FuelPaymentMethod::class)],
+            // الآجل محتاج موديول الموردين. لو مقفول يبقى كاش بس (إلا لو التموين ده آجل من قبل ما يتقفل)
+            'paid_by' => ['required', Rule::enum(FuelPaymentMethod::class)
+                ->when(! $this->creditAllowed($fill), fn ($rule) => $rule->only(FuelPaymentMethod::Cash))],
             // الخزنة مطلوبة بس للكاش، والمورد مطلوب بس للآجل
             'cash_account_id' => ['nullable', 'required_if:paid_by,cash', 'integer', Rule::exists('cash_accounts', 'id')
                 ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $fill?->cash_account_id))],

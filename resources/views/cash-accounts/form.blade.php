@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل خزنة --}}
+{{-- جاية من: CashAccountController::create()، CashAccountController::edit() ← الفورم بيتبعت لـ: CashAccountController::store()، CashAccountController::update() --}}
 @extends('layouts.app')
 
 @section('title', $account->exists ? 'تعديل خزنة' : 'خزنة جديدة')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $account->exists ? route('cash-accounts.update', $account) : route('cash-accounts.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($account->exists) @method('PUT') @endif
 
         <div>

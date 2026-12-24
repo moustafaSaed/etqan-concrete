@@ -1,4 +1,5 @@
 {{-- قايمة الخزن والحسابات --}}
+{{-- جاية من: CashAccountController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'الخزن')
@@ -10,6 +11,7 @@
             {{-- روابط شاشات حركات الخزنة --}}
             <a href="{{ route('cash-transactions.index') }}" class="rounded bg-slate-200 px-4 py-2 hover:bg-slate-300">الوارد والمنصرف</a>
             <a href="{{ route('cash-transfers.index') }}" class="rounded bg-slate-200 px-4 py-2 hover:bg-slate-300">التحويلات</a>
+            {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
             @can('edit-data')
                 <a href="{{ route('cash-accounts.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ خزنة جديدة</a>
             @endcan

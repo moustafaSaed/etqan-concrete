@@ -19,6 +19,7 @@ use Illuminate\View\View;
 // الفاتورة بتتعمل على خطوتين:
 // 1) تختار العميل (والمشروع لو عايز) والفترة، فالبرنامج يعرض النقلات اللي لسه متفوترتش
 // 2) تشيل العلامة من أي نقلة مش عايزها، وتحفظ
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: invoices.create، invoices.edit، invoices.index، invoices.show
 class InvoiceController extends Controller
 {
     public function index(): View

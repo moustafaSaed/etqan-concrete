@@ -11,6 +11,7 @@ use App\Models\Trip;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
 use App\Support\MaterialStock;
+use App\Support\Modules;
 use App\Support\Money;
 use App\Support\SupplierStatement;
 use Brick\Math\BigDecimal;
@@ -27,6 +28,7 @@ class SyncSummary
     {
         $today = today()->format('Y-m-d');
         $monthStart = today()->startOfMonth()->format('Y-m-d');
+        $hasMaterials = Modules::enabled('materials'); // الموديول مقفول؟ أرقامه بتتبعت أصفار
 
         return [
             // وقت الحساب بتوقيت المحطة، عشان المالك يعرف الأرقام دي قديمة قد إيه
@@ -37,15 +39,15 @@ class SyncSummary
                 'expenses' => Money::sum(Expense::whereDate('expense_date', '>=', $monthStart)->whereDate('expense_date', '<=', $today)->pluck('amount')),
             ],
             'customers' => self::customers(),
-            'suppliers_debt' => Money::sum(array_filter(SupplierStatement::allBalances(), fn ($b) => BigDecimal::of($b)->isPositive())),
-            'suppliers_count' => Supplier::count(),
+            'suppliers_debt' => Money::sum(array_filter($hasMaterials ? SupplierStatement::allBalances() : [], fn ($b) => BigDecimal::of($b)->isPositive())),
+            'suppliers_count' => $hasMaterials ? Supplier::count() : 0,
             'cash' => self::cash(),
             // الخامات اللي وصلت لحد الطلب: [الاسم، الرصيد، الوحدة]
             'low_stock' => array_map(fn ($row) => [
                 'name' => $row['material']->name,
                 'stock' => $row['stock'],
                 'unit' => $row['material']->unit->label(),
-            ], MaterialStock::lowStock()),
+            ], $hasMaterials ? MaterialStock::lowStock() : []),
         ];
     }
 

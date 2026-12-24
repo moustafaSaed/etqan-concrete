@@ -260,4 +260,16 @@ class TripTest extends TestCase
             ->assertSee($this->project->name)
             ->assertDontSee('نقلة جديدة'); // المالك ميشوفش زرار الإضافة
     }
+
+    public function test_stopped_truck_is_refused_for_new_trips_but_kept_on_its_old_trip(): void
+    {
+        $truck = Truck::factory()->create();
+        $this->post('/trips', $this->tripData(['truck_id' => $truck->id]))->assertSessionHasNoErrors();
+        $truck->update(['is_active' => false]);
+
+        // نقلة جديدة على عربية موقوفة: مرفوضة
+        $this->post('/trips', $this->tripData(['order_number' => '1002', 'truck_id' => $truck->id]))->assertSessionHasErrors('truck_id');
+        // تعديل نقلتها القديمة: عادي
+        $this->put('/trips/'.Trip::sole()->id, $this->tripData(['truck_id' => $truck->id, 'quantity' => '9']))->assertSessionHasNoErrors();
+    }
 }

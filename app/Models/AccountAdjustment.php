@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // تعديل على حساب عميل: خصم له، أو زيادة عليه، أو تسوية
+// الجدول: account_adjustments ← شاشاته في: AccountAdjustmentController
 #[Fillable(['customer_id', 'project_id', 'adjustment_date', 'type', 'amount', 'reason', 'notes'])]
 class AccountAdjustment extends Model
 {

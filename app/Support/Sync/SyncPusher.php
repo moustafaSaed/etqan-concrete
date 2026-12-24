@@ -6,6 +6,7 @@ use App\Enums\SyncStatus;
 use App\Http\Controllers\Api\SyncController;
 use App\Models\SyncCursor;
 use App\Models\SyncRun;
+use App\Support\Modules;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
@@ -19,7 +20,8 @@ use Throwable;
 class SyncPusher
 {
     // آخر وقت بنحفظه = قبل بداية المزامنة بالدقايق دي (هامش أمان، شوف تحت)
-    public const SAFETY_MINUTES = 5;
+    // أكتر من ساعة عشان آخر أكتوبر لما الساعة بترجع 60 دقيقة لورا: السطور اللي بتتسجّل بعدها وقتها بيبان "أقدم" فكانت ممكن متتبعتش
+    public const SAFETY_MINUTES = 65;
 
     // المزامنة متظبطة؟ (فيه عنوان سيرفر ومفتاح في .env)
     public static function isConfigured(): bool
@@ -71,7 +73,7 @@ class SyncPusher
             // آخر وقت هنحفظه لكل جدول بعد ما كله ينجح
             $newCursors = [];
 
-            foreach (config('etqan.sync_tables') as $table) {
+            foreach (Modules::syncTables() as $table) {
                 $cursor = $full ? null : SyncCursor::where('table_name', $table)->value('last_updated_at');
                 $maxSeen = null;
 
@@ -94,16 +96,16 @@ class SyncPusher
                     });
 
                 if ($maxSeen !== null) {
-                    // مناخدش وقت أحدث من "قبل البداية بـ 5 دقايق": أي سطر اتعدّل قرب البداية أو وإحنا شغالين
+                    // مناخدش وقت أحدث من "قبل البداية بـ SAFETY_MINUTES": أي سطر اتعدّل قرب البداية أو وإحنا شغالين
                     // (حتى لو بعد ما بعتناه، أو حفظه كان لسه بيخلص) بيتبعت تاني المرة الجاية. min بتضمن كده
-                    // التمن: سطور آخر 5 دقايق بتتبعت مرتين، ودي مفيهاش مشكلة لأن السيرفر بيكتب فوقها
+                    // التمن: سطور آخر ساعة تقريبًا بتتبعت أكتر من مرة، ودي مفيهاش مشكلة لأن السيرفر بيكتب فوقها
                     $newCursors[$table] = min($maxSeen, $safeCursor);
                 }
             }
 
             // آخر خطوة: أرقام كل السطور الموجودة (عشان السيرفر يمسح اللي اتمسح هنا) + ملخص الأرقام
             $ids = [];
-            foreach (config('etqan.sync_tables') as $table) {
+            foreach (Modules::syncTables() as $table) {
                 $ids[$table] = DB::table($table)->orderBy('id')->pluck('id')->all();
             }
             self::client()->post('/api/sync/finish', ['ids' => $ids, 'summary' => SyncSummary::build()])->throw();

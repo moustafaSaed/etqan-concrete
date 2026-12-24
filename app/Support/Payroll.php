@@ -5,9 +5,11 @@ namespace App\Support;
 use App\Enums\PayrollEntryType;
 use App\Models\Employee;
 use App\Models\PayrollEntry;
+use App\Models\PayrollRun;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 // حسابات المرتبات كلها في مكان واحد
 //
@@ -63,13 +65,13 @@ class Payroll
             ->minus($sums[PayrollEntryType::Advance->value]);
 
         return [
-            'base_salary' => AccountStatement::money($base),
-            'overtime' => AccountStatement::money($sums[PayrollEntryType::Overtime->value]),
-            'bonuses' => AccountStatement::money($sums[PayrollEntryType::Bonus->value]),
-            'absence' => AccountStatement::money($sums[PayrollEntryType::Absence->value]),
-            'deductions' => AccountStatement::money($sums[PayrollEntryType::Deduction->value]),
-            'advances' => AccountStatement::money($sums[PayrollEntryType::Advance->value]),
-            'net' => AccountStatement::money($net),
+            'base_salary' => Money::format($base),
+            'overtime' => Money::format($sums[PayrollEntryType::Overtime->value]),
+            'bonuses' => Money::format($sums[PayrollEntryType::Bonus->value]),
+            'absence' => Money::format($sums[PayrollEntryType::Absence->value]),
+            'deductions' => Money::format($sums[PayrollEntryType::Deduction->value]),
+            'advances' => Money::format($sums[PayrollEntryType::Advance->value]),
+            'net' => Money::format($net),
         ];
     }
 
@@ -106,6 +108,44 @@ class Payroll
             $total = $total->plus($line['net']);
         }
 
-        return ['lines' => $lines, 'total_net' => AccountStatement::money($total)];
+        return ['lines' => $lines, 'total_net' => Money::format($total)];
+    }
+
+    // بيحسب المسير ويحفظه هو وسطوره ويقفل حركات الشهر (بيتنادى جوه transaction)
+    public static function createRun(array $data): PayrollRun
+    {
+        // بنحسب المعاينة من جديد وقت الحفظ (مش من الصفحة)، عشان لو حد زوّد حركة في النص تدخل
+        $preview = self::preview($data['month']);
+
+        if ($preview['lines'] === []) {
+            throw ValidationException::withMessages(['month' => 'مفيش موظفين في المسير ده.']);
+        }
+
+        // صافي بالسالب = السلف أكتر من المرتب. لازم تتظبط الأول
+        $negative = array_filter($preview['lines'], fn ($line) => BigDecimal::of($line['net'])->isNegative());
+        if ($negative !== []) {
+            $names = implode('، ', array_map(fn ($line) => $line['employee']->name, $negative));
+            throw ValidationException::withMessages(['month' => "صافي المرتب بالسالب لـ: {$names}. أجّل جزء من السلفة للشهر الجاي (عدّل تاريخها) وبعدين اعمل المسير."]);
+        }
+
+        $run = PayrollRun::create($data + ['total_net' => $preview['total_net']]);
+
+        foreach ($preview['lines'] as $line) {
+            $run->lines()->create([
+                'employee_id' => $line['employee']->id,
+                'base_salary' => $line['base_salary'],
+                'overtime' => $line['overtime'],
+                'bonuses' => $line['bonuses'],
+                'absence' => $line['absence'],
+                'deductions' => $line['deductions'],
+                'advances' => $line['advances'],
+                'net' => $line['net'],
+            ]);
+
+            // الحركات اللي دخلت المسير بتتقفل (payroll_run_id مش في Fillable، فبنستخدم update على الـ query)
+            PayrollEntry::whereIn('id', $line['entries']->pluck('id'))->update(['payroll_run_id' => $run->id]);
+        }
+
+        return $run;
     }
 }

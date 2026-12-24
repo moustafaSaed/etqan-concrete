@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات الموظفين. مفيش مسح: الموظف عليه مرتبات، فبنوقفه بدل المسح
+// السكة: routes/modules/payroll.php ← الكنترولر ده ← الشاشات: employees.form، employees.index، employees.show
 class EmployeeController extends Controller
 {
     public function index(Request $request): View

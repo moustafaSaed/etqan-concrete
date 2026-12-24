@@ -1,4 +1,5 @@
 {{-- وصفة الخلطة: كام من كل خامة في المتر المكعب --}}
+{{-- جاية من: MixRecipeController::edit() ← الفورم بيتبعت لـ: MixRecipeController::update() --}}
 @extends('layouts.app')
 
 @section('title', 'وصفة خلطة '.$mixType->name)

@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل خامة --}}
+{{-- جاية من: MaterialController::create()، MaterialController::edit() ← الفورم بيتبعت لـ: MaterialController::store()، MaterialController::update() --}}
 @extends('layouts.app')
 
 @section('title', $material->exists ? 'تعديل خامة' : 'خامة جديدة')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $material->exists ? route('materials.update', $material) : route('materials.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($material->exists) @method('PUT') @endif
 
         <div class="grid gap-4 sm:grid-cols-2">

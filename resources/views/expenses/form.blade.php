@@ -1,4 +1,5 @@
 {{-- فورم تسجيل أو تعديل مصروف --}}
+{{-- جاية من: ExpenseController::create()، ExpenseController::edit() ← الفورم بيتبعت لـ: ExpenseController::store()، ExpenseController::update() --}}
 @extends('layouts.app')
 
 @section('title', $expense->exists ? 'تعديل مصروف' : 'مصروف جديد')
@@ -13,7 +14,9 @@
         <form method="POST"
               action="{{ $expense->exists ? route('expenses.update', $expense) : route('expenses.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($expense->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">

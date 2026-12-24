@@ -10,7 +10,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات المشاريع: القايمة، والإضافة، والتعديل
-// صفحة المشروع نفسه (كشف حسابه) هتيجي في PR التقارير
+// كشف حساب المشروع موجود في كشف حساب العميل (ReportController::statement) بفلتر المشروع
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: projects.form، projects.index
 class ProjectController extends Controller
 {
     public function index(): View
@@ -65,7 +66,10 @@ class ProjectController extends Controller
     {
         return $request->validate([
             // exists = لازم رقم العميل يكون موجود فعلًا في جدول العملاء
-            'customer_id' => ['required', 'integer', 'exists:customers,id'],
+            // ومينفعش ننقل المشروع لعميل تاني بعد ما بقى عليه حسابات: نقلاته كانت هتروح للعميل الجديد
+            // ومدفوعاته وفواتيره تفضل عند القديم، والمديونيتين يبقوا غلط
+            'customer_id' => ['required', 'integer', 'exists:customers,id',
+                Rule::when($project?->hasAccountMovements() ?? false, [Rule::in([$project?->customer_id])])],
             'name' => [
                 'required', 'string', 'max:255',
                 // اسم المشروع ميتكررش عند نفس العميل (عميل تاني عادي يبقى عنده نفس الاسم)
@@ -75,6 +79,8 @@ class ProjectController extends Controller
             ],
             'location' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'customer_id.in' => 'المشروع ده عليه نقلات أو مدفوعات أو فواتير، فمينفعش يتنقل لعميل تاني. اعمل مشروع جديد عند العميل التاني.',
         ]);
     }
 }

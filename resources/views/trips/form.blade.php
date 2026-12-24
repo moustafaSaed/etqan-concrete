@@ -1,4 +1,6 @@
 {{-- فورم تسجيل أو تعديل نقلة --}}
+{{-- جاية من: TripController::create()، TripController::edit() ← الفورم بيتبعت لـ: TripController::store()، TripController::update()
+     وإنت بتختار المشروع والخلطة، الـ JavaScript اللي تحت بيسأل TripController::pricing() عن السعر --}}
 @extends('layouts.app')
 
 @section('title', $trip->exists ? 'تعديل نقلة' : 'نقلة جديدة')
@@ -22,7 +24,9 @@
               action="{{ $trip->exists ? route('trips.update', $trip) : route('trips.store') }}"
               data-pricing-url="{{ route('trips.pricing') }}"
               class="max-w-2xl space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($trip->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">

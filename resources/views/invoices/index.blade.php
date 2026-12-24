@@ -1,4 +1,5 @@
 {{-- قايمة الفواتير، الأحدث فوق --}}
+{{-- جاية من: InvoiceController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'الفواتير')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">الفواتير</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             <a href="{{ route('invoices.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ فاتورة جديدة</a>
         @endcan
@@ -24,6 +26,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($invoices as $invoice)
                     <tr class="border-t border-slate-200">
                         <td class="p-3"><a href="{{ route('invoices.show', $invoice) }}" class="font-medium text-blue-700 hover:underline">{{ $invoice->id }}</a></td>

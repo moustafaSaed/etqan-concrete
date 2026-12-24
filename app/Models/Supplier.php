@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // مورد. اللي علينا له مش متخزّن هنا، بيتحسب من المشتريات والدفعات
+// الجدول: suppliers ← شاشاته في: SupplierController
 #[Fillable(['name', 'phone', 'address', 'opening_balance', 'is_active', 'notes'])]
 class Supplier extends Model
 {

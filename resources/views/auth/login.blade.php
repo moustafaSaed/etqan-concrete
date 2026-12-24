@@ -1,4 +1,5 @@
 {{-- صفحة تسجيل الدخول --}}
+{{-- جاية من: LoginController::show() ← الفورم بيتبعت لـ: LoginController::login() --}}
 @extends('layouts.base')
 
 @section('title', 'تسجيل الدخول')

@@ -1,4 +1,5 @@
 {{-- اللوحة الرئيسية: أرقام النهارده والمديونيات --}}
+{{-- جاية من: DashboardController::__invoke() --}}
 @extends('layouts.app')
 
 @section('title', 'الرئيسية')
@@ -82,25 +83,27 @@
         </div>
     </div>
 
-    {{-- الخامات والموردين (المرحلة التالتة) --}}
-    <h2 class="mb-2 mt-6 text-lg font-bold">الخامات والموردين</h2>
-    <div class="grid gap-4 sm:grid-cols-3">
-        <div class="rounded-lg bg-white p-4 shadow">
-            <p class="text-sm text-slate-500">إجمالي اللي علينا للموردين</p>
-            <p class="mt-1 text-2xl font-bold text-red-700">{{ number_format($supplierDebts, 2) }} ج</p>
-            <a href="{{ route('reports.supplier-debts') }}" class="mt-2 inline-block text-sm text-blue-700 hover:underline">مديونيات الموردين</a>
+    {{-- الخامات والموردين: بتظهر بس لو موديول الخامات مفتوح --}}
+    @module('materials')
+        <h2 class="mb-2 mt-6 text-lg font-bold">الخامات والموردين</h2>
+        <div class="grid gap-4 sm:grid-cols-3">
+            <div class="rounded-lg bg-white p-4 shadow">
+                <p class="text-sm text-slate-500">إجمالي اللي علينا للموردين</p>
+                <p class="mt-1 text-2xl font-bold text-red-700">{{ number_format($supplierDebts, 2) }} ج</p>
+                <a href="{{ route('reports.supplier-debts') }}" class="mt-2 inline-block text-sm text-blue-700 hover:underline">مديونيات الموردين</a>
+            </div>
+            <div class="rounded-lg bg-white p-4 shadow sm:col-span-2">
+                <p class="mb-2 text-sm text-slate-500">خامات محتاجة تتطلب (تحت حد الطلب)</p>
+                @forelse ($lowStock as $row)
+                    <div class="flex justify-between border-t border-slate-100 py-1.5">
+                        <a href="{{ route('materials.show', $row['material']) }}" class="text-blue-700 hover:underline">{{ $row['material']->name }}</a>
+                        <span class="font-medium text-red-700" dir="ltr">{{ $row['stock'] + 0 }} {{ $row['material']->unit->label() }}</span>
+                    </div>
+                @empty
+                    <p class="text-slate-500">كل الخامات تمام.</p>
+                @endforelse
+                <a href="{{ route('reports.stock') }}" class="mt-2 inline-block text-sm text-blue-700 hover:underline">تقرير المخزن</a>
+            </div>
         </div>
-        <div class="rounded-lg bg-white p-4 shadow sm:col-span-2">
-            <p class="mb-2 text-sm text-slate-500">خامات محتاجة تتطلب (تحت حد الطلب)</p>
-            @forelse ($lowStock as $row)
-                <div class="flex justify-between border-t border-slate-100 py-1.5">
-                    <a href="{{ route('materials.show', $row['material']) }}" class="text-blue-700 hover:underline">{{ $row['material']->name }}</a>
-                    <span class="font-medium text-red-700" dir="ltr">{{ $row['stock'] + 0 }} {{ $row['material']->unit->label() }}</span>
-                </div>
-            @empty
-                <p class="text-slate-500">كل الخامات تمام.</p>
-            @endforelse
-            <a href="{{ route('reports.stock') }}" class="mt-2 inline-block text-sm text-blue-700 hover:underline">تقرير المخزن</a>
-        </div>
-    </div>
+    @endmodule
 @endsection

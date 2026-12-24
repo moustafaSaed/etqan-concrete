@@ -1,4 +1,5 @@
 {{-- عمل فاتورة على خطوتين: 1) اختار العميل والفترة  2) راجع النقلات واحفظ --}}
+{{-- جاية من: InvoiceController::create() ← الفورم بيتبعت لـ: InvoiceController::store() --}}
 @extends('layouts.app')
 
 @section('title', 'فاتورة جديدة')

@@ -10,6 +10,7 @@ use Illuminate\View\View;
 
 // شاشات أنواع الخلطات: العرض، والإضافة، والتعديل
 // مفيش مسح، عشان الخلطة هيبقى عليها نقلات. بدل المسح بنوقفها (is_active)
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: mix-types.form، mix-types.index
 class MixTypeController extends Controller
 {
     // قايمة كل الخلطات

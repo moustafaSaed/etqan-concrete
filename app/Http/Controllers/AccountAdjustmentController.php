@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات التعديلات على الحساب (خصم للعميل، زيادة عليه، تسوية). مفيش مسح
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: adjustments.form، adjustments.index
 class AccountAdjustmentController extends Controller
 {
     public function index(): View

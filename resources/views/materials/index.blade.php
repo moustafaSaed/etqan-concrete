@@ -1,4 +1,5 @@
 {{-- قايمة الخامات --}}
+{{-- جاية من: MaterialController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'الخامات')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">الخامات</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             <a href="{{ route('materials.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ خامة جديدة</a>
         @endcan
@@ -24,6 +26,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($materials as $material)
                     <tr class="border-t border-slate-200">
                         <td class="p-3 font-medium"><a href="{{ route('materials.show', $material) }}" class="text-blue-700 hover:underline">{{ $material->name }}</a></td>

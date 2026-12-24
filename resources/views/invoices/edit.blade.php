@@ -1,4 +1,5 @@
 {{-- تعديل الفاتورة: التاريخ والملاحظات بس، أو إلغاؤها --}}
+{{-- جاية من: InvoiceController::edit() ← الفورم بيتبعت لـ: InvoiceController::destroy()، InvoiceController::update() --}}
 @extends('layouts.app')
 
 @section('title', 'تعديل فاتورة')

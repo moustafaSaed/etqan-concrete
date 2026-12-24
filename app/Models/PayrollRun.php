@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // مسير شهر: اتعمل مرة واحدة، وإجمالي الصافي خرج من خزنة يوم الصرف
+// الجدول: payroll_runs ← شاشاته في: PayrollRunController
 #[Fillable(['month', 'pay_date', 'cash_account_id', 'total_net', 'notes'])]
 class PayrollRun extends Model
 {

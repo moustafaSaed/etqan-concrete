@@ -27,51 +27,9 @@
 
             <a href="{{ route('dashboard') }}" @class(['sidebar-link mb-2', 'is-active' => request()->routeIs('dashboard')])>الرئيسية</a>
 
-            {{-- كل رابط: [اسم الـ route => الكلام اللي بيظهر] --}}
-            @foreach ([
-                'المبيعات' => [
-                    'trips.index' => 'النقلات',
-                    'invoices.index' => 'الفواتير',
-                    'payments.index' => 'المدفوعات',
-                    'adjustments.index' => 'التعديلات',
-                    'customers.index' => 'العملاء',
-                    'projects.index' => 'المشاريع',
-                    'price-lists.index' => 'الأسعار الخاصة',
-                    'mix-types.index' => 'الخلطات',
-                ],
-                'الخزنة' => [
-                    'reports.cash-daily' => 'الخزنة اليومي',
-                    'cash-accounts.index' => 'الخزن',
-                    'expenses.index' => 'المصروفات',
-                    'expense-categories.index' => 'بنود المصروفات',
-                ],
-                'الخامات' => [
-                    'purchases.index' => 'المشتريات',
-                    'supplier-payments.index' => 'دفعات الموردين',
-                    'suppliers.index' => 'الموردين',
-                    'materials.index' => 'الخامات',
-                    'stock-adjustments.index' => 'تسويات الجرد',
-                ],
-                'الأسطول' => [
-                    'fuel-fills.index' => 'السولار',
-                    'trucks.index' => 'العربيات',
-                    'drivers.index' => 'السواقين',
-                ],
-                'المرتبات' => [
-                    'payroll-runs.index' => 'مسيرات المرتبات',
-                    'payroll-entries.index' => 'حركات المرتبات',
-                    'employees.index' => 'الموظفين',
-                ],
-                'التقارير' => [
-                    'reports.debts' => 'مديونيات العملاء',
-                    'reports.supplier-debts' => 'مديونيات الموردين',
-                    'reports.stock' => 'المخزن',
-                    'reports.fleet' => 'الأسطول',
-                ],
-                'النظام' => [
-                    'sync.index' => 'المزامنة',
-                ],
-            ] as $group => $links)
+            {{-- المجموعات والروابط جاية من config/modules.php (كل موديول كاتب روابطه)، والموديول المقفول مش بيظهر.
+                 كل رابط: [اسم الـ route => الكلام اللي بيظهر] --}}
+            @foreach (\App\Support\Modules::menu() as $group => $links)
                 {{-- التقارير كلها بتبدأ بـ "reports." فبنقارن اسم الـ route كامل، عشان ميتلوّنوش كلهم مع بعض.
                      غير كده: Str::before بياخد أول جزء ("trips.index" ← "trips") عشان أي صفحة في القسم (إضافة، تعديل، عرض) تلوّن الرابط --}}
                 @php($isActive = fn ($route) => str_starts_with($route, 'reports.') ? request()->routeIs($route) : request()->routeIs(Str::before($route, '.').'.*'))

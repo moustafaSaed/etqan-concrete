@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // تحويل فلوس من خزنة لخزنة
+// الجدول: cash_transfers ← شاشاته في: CashTransferController
 #[Fillable(['transfer_date', 'from_account_id', 'to_account_id', 'amount', 'notes'])]
 class CashTransfer extends Model
 {

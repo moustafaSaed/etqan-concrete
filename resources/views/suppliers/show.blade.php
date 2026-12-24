@@ -1,4 +1,5 @@
 {{-- صفحة المورد = كشف حسابه: المشتريات والدفعات بالترتيب ومعاها الرصيد بعد كل حركة --}}
+{{-- جاية من: SupplierController::show() --}}
 @extends('layouts.app')
 
 @section('title', 'كشف حساب '.$supplier->name)
@@ -65,13 +66,10 @@
                         <td class="p-2 font-medium" dir="ltr">{{ number_format($entry['balance'], 2) }}</td>
                         @can('edit-data')
                             <td class="p-2 print:hidden">
-                                {{-- رابط التعديل حسب نوع الحركة --}}
-                                <a href="{{ match ($entry['kind']) {
-                                    \App\Enums\SupplierMovementKind::Purchase => route('purchases.edit', $entry['model']),
-                                    \App\Enums\SupplierMovementKind::Fuel => route('fuel-fills.edit', $entry['model']),
-                                    \App\Enums\SupplierMovementKind::Payment => route('supplier-payments.edit', $entry['model']),
-                                } }}"
-                                   class="text-blue-700 hover:underline">تعديل</a>
+                                {{-- الرابط جاي مع الحركة من المصدر بتاعها (app/Support/Ledger/Supplier). فاضي لو موديولها مقفول --}}
+                                @if ($entry['edit_url'])
+                                    <a href="{{ $entry['edit_url'] }}" class="text-blue-700 hover:underline">تعديل</a>
+                                @endif
                             </td>
                         @endcan
                     </tr>

@@ -1,4 +1,5 @@
 {{-- معاينة مسير شهر: البرنامج بيحسب صافي كل موظف، وإنت بتراجع وتصرف --}}
+{{-- جاية من: PayrollRunController::create() ← الفورم بيتبعت لـ: PayrollRunController::store() --}}
 @extends('layouts.app')
 
 @section('title', 'مسير شهر '.$month)

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // حركة مرتب: إضافي، غياب، حافز، خصم، أو سلفة
 // payroll_run_id مش في Fillable عن قصد: بيتحط بس لما المسير يتعمل، مش من الفورم
+// الجدول: payroll_entries ← شاشاته في: PayrollEntryController
 #[Fillable(['entry_date', 'employee_id', 'type', 'quantity', 'amount', 'cash_account_id', 'description', 'notes'])]
 class PayrollEntry extends Model
 {

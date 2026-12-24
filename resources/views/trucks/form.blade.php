@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل عربية --}}
+{{-- جاية من: TruckController::create()، TruckController::edit() ← الفورم بيتبعت لـ: TruckController::store()، TruckController::update() --}}
 @extends('layouts.app')
 
 @section('title', $truck->exists ? 'تعديل عربية' : 'عربية جديدة')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $truck->exists ? route('trucks.update', $truck) : route('trucks.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($truck->exists) @method('PUT') @endif
 
         <div>

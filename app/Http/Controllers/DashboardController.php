@@ -8,12 +8,16 @@ use App\Models\Trip;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
 use App\Support\MaterialStock;
+use App\Support\Modules;
+use App\Support\Money;
 use App\Support\SupplierStatement;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 // اللوحة الرئيسية: أرقام النهارده، والخزنة، وإجمالي المديونيات، وأكبر 5 عملاء عليهم فلوس
+// السكة: routes/web.php ← الكنترولر ده ← الشاشات: dashboard
+// الحسابات والشغل الأساسي في: App\Support\AccountStatement، App\Support\CashLedger، App\Support\MaterialStock، App\Support\SupplierStatement
 class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
@@ -50,23 +54,24 @@ class DashboardController extends Controller
 
         // الموردين: إجمالي اللي علينا (الأرصدة الموجبة بس)
         $supplierDebts = BigDecimal::zero();
-        foreach (SupplierStatement::allBalances() as $balance) {
+        $hasMaterials = Modules::enabled('materials'); // الموديول مقفول؟ منحسبش أرقامه
+        foreach ($hasMaterials ? SupplierStatement::allBalances() : [] as $balance) {
             if (BigDecimal::of($balance)->isPositive()) {
                 $supplierDebts = $supplierDebts->plus($balance);
             }
         }
 
         return view('dashboard', [
-            'supplierDebts' => AccountStatement::money($supplierDebts),
+            'supplierDebts' => Money::format($supplierDebts),
             // الخامات اللي نزلت عن حد الطلب: لازم نطلب
-            'lowStock' => MaterialStock::lowStock(),
+            'lowStock' => $hasMaterials ? MaterialStock::lowStock() : [],
             'cashToday' => $cashToday,
             'user' => $request->user(), // المستخدم اللي داخل دلوقتي
             'todayTripsCount' => $todayTrips->count(),
-            'todayQuantity' => AccountStatement::money($todayQuantity),
-            'todaySales' => AccountStatement::money($todaySales),
-            'todayPayments' => AccountStatement::money($todayPayments),
-            'totalDebts' => AccountStatement::money($totalDebts),
+            'todayQuantity' => Money::format($todayQuantity),
+            'todaySales' => Money::format($todaySales),
+            'todayPayments' => Money::format($todayPayments),
+            'totalDebts' => Money::format($totalDebts),
             'debtorsCount' => count($debts),
             'topDebts' => $topDebts,
             'customers' => Customer::whereIn('id', array_keys($topDebts))->get()->keyBy('id'),

@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 // (جهاز المحطة) صفحة المزامنة: متظبطة ولا لأ، وآخر المحاولات، وزرار "زامن دلوقتي"
+// السكة: routes/modules/sync.php ← الكنترولر ده ← الشاشات: sync.index
+// الحسابات والشغل الأساسي في: App\Support\Sync\SyncPusher
 class SyncController extends Controller
 {
     public function index(): View

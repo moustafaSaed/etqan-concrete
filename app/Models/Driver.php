@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 // سواق. لو ليه مرتب بيتسجّل كموظف ويتربط بيه (employees.driver_id)
+// الجدول: drivers ← شاشاته في: DriverController
 #[Fillable(['name', 'phone', 'is_active'])]
 class Driver extends Model
 {

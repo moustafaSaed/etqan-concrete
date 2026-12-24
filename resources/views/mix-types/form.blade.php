@@ -1,4 +1,5 @@
 {{-- فورم واحد للإضافة والتعديل. لو الخلطة ليها id يبقى تعديل، لو لأ يبقى إضافة --}}
+{{-- جاية من: MixTypeController::create()، MixTypeController::edit() ← الفورم بيتبعت لـ: MixTypeController::store()، MixTypeController::update() --}}
 @extends('layouts.app')
 
 @section('title', $mixType->exists ? 'تعديل خلطة' : 'خلطة جديدة')

@@ -11,6 +11,7 @@ use Illuminate\View\View;
 
 // وصفة الخلطة: كام من كل خامة في المتر المكعب
 // تغيير الوصفة بيأثر على النقلات الجديدة بس، والقديمة محتفظة باستهلاكها
+// السكة: routes/modules/materials.php ← الكنترولر ده ← الشاشات: mix-types.recipe
 class MixRecipeController extends Controller
 {
     // صفحة الوصفة: كل الخامات الشغالة وقدام كل واحدة كميتها (فاضية = مش داخلة في الخلطة)

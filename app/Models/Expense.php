@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // مصروف: فلوس خرجت من خزنة على بند
+// الجدول: expenses ← شاشاته في: ExpenseController
 #[Fillable(['expense_date', 'expense_category_id', 'cash_account_id', 'truck_id', 'amount', 'paid_to', 'description', 'notes'])]
 class Expense extends Model
 {
