@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Enums\UserRole;
 use App\Enums\MaterialUnit;
+use App\Enums\UserRole;
 use App\Models\ExpenseCategory;
 use App\Models\Material;
 use App\Models\MixType;
