@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل مورد --}}
+{{-- جاية من: SupplierController::create()، SupplierController::edit() ← الفورم بيتبعت لـ: SupplierController::store()، SupplierController::update() --}}
 @extends('layouts.app')
 
 @section('title', $supplier->exists ? 'تعديل مورد' : 'مورد جديد')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $supplier->exists ? route('suppliers.update', $supplier) : route('suppliers.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($supplier->exists) @method('PUT') @endif
 
         <div>

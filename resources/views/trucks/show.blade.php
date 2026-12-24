@@ -1,4 +1,5 @@
 {{-- صفحة العربية: أرقامها في فترة، ونقلاتها وسولارها وصيانتها --}}
+{{-- جاية من: FleetReportController::truck() --}}
 @extends('layouts.app')
 
 @section('title', 'العربية '.$truck->label())

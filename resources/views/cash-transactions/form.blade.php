@@ -1,4 +1,5 @@
 {{-- فورم تسجيل أو تعديل وارد/منصرف يدوي --}}
+{{-- جاية من: CashTransactionController::create()، CashTransactionController::edit() ← الفورم بيتبعت لـ: CashTransactionController::store()، CashTransactionController::update() --}}
 @extends('layouts.app')
 
 @section('title', $transaction->exists ? 'تعديل حركة خزنة' : 'وارد أو منصرف جديد')
@@ -14,7 +15,9 @@
     <form method="POST"
           action="{{ $transaction->exists ? route('cash-transactions.update', $transaction) : route('cash-transactions.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($transaction->exists) @method('PUT') @endif
 
         {{-- وارد ولا منصرف: زرارين اختيار كبار عشان محدش يغلط --}}

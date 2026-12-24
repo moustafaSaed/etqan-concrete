@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // خامة (أسمنت، رمل...). رصيد المخزن مش متخزّن هنا، بيتحسب من الحركات
+// الجدول: materials ← شاشاته في: MaterialController
 #[Fillable(['name', 'unit', 'opening_stock', 'reorder_level', 'is_active', 'notes'])]
 class Material extends Model
 {

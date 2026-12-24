@@ -14,6 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات دفعات الموردين. مفيش مسح: لو دفعة اتسجّلت غلط بتتعدّل
+// السكة: routes/modules/materials.php ← الكنترولر ده ← الشاشات: supplier-payments.form، supplier-payments.index
 class SupplierPaymentController extends Controller
 {
     public function index(Request $request): View

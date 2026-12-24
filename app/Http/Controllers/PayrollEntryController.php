@@ -19,6 +19,8 @@ use Illuminate\View\View;
 
 // شاشات حركات المرتب (إضافي، غياب، حافز، خصم، سلفة). مفيش مسح
 // الحركة اللي اتصرفت في مسير متتعدّلش، والشهر اللي اتعمله مسير ميتضافش فيه حركات
+// السكة: routes/modules/payroll.php ← الكنترولر ده ← الشاشات: payroll-entries.form، payroll-entries.index
+// الحسابات والشغل الأساسي في: App\Support\Payroll
 class PayrollEntryController extends Controller
 {
     // القايمة بفلتر (شهر، موظف، نوع)

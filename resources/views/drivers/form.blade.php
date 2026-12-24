@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل سواق --}}
+{{-- جاية من: DriverController::create()، DriverController::edit() ← الفورم بيتبعت لـ: DriverController::store()، DriverController::update() --}}
 @extends('layouts.app')
 
 @section('title', $driver->exists ? 'تعديل سواق' : 'سواق جديد')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $driver->exists ? route('drivers.update', $driver) : route('drivers.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($driver->exists) @method('PUT') @endif
 
         <div>

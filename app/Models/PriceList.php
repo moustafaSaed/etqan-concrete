@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // سعر خاص: سعر متر لخلطة معيّنة لعميل (كل مشاريعه) أو لمشروع واحد بس
-// اختيار السعر الصح للنقلة موجود في App\Support\PriceResolver
+// اختيار السعر الصح للنقلة موجود في App\Support\TripPricing::unitPrice
+// الجدول: price_lists ← شاشاته في: PriceListController
 #[Fillable(['mix_type_id', 'customer_id', 'project_id', 'price'])]
 class PriceList extends Model
 {

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // نوع خلطة (250، 300، 350...) والسعر العام للمتر بتاعها
+// الجدول: mix_types ← شاشاته في: MixTypeController
 #[Fillable(['name', 'default_price', 'is_active'])]
 class MixType extends Model
 {

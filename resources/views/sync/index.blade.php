@@ -1,4 +1,5 @@
 {{-- صفحة المزامنة مع السيرفر المركزي (على جهاز المحطة) --}}
+{{-- جاية من: SyncController::index() ← الفورم بيتبعت لـ: SyncController::store() --}}
 @extends('layouts.app')
 
 @section('title', 'المزامنة')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">المزامنة مع السيرفر</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             @if ($configured)
                 <form method="POST" action="{{ route('sync.store') }}">
@@ -50,6 +52,7 @@ ETQAN_SYNC_TOKEN=...</pre>
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($runs as $run)
                     <tr class="border-t border-slate-200">
                         <td class="p-3">{{ $run->started_at->format('Y-m-d H:i') }}</td>

@@ -13,6 +13,7 @@ use Illuminate\View\View;
 // شاشات الأسعار الخاصة: القايمة، والإضافة، والتعديل، والمسح
 // المسح هنا مسموح (عكس باقي البيانات)، لأن كل نقلة حافظة سعرها جواها،
 // فمسح سعر خاص مش بيبوّظ أي حسابات قديمة. بيرجّع العميل للسعر العام بس
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: price-lists.form، price-lists.index
 class PriceListController extends Controller
 {
     public function index(): View

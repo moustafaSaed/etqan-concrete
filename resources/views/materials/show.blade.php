@@ -1,4 +1,5 @@
 {{-- كارت الخامة: كل حركات المخزن بالترتيب ومعاها الرصيد بعد كل حركة --}}
+{{-- جاية من: MaterialController::show() --}}
 @extends('layouts.app')
 
 @section('title', 'كارت '.$material->name)

@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات الخزن والحسابات وكشف حساب كل خزنة. مفيش مسح: الخزنة عليها حركات فلوس، فبنوقفها بدل المسح
+// السكة: routes/modules/cash.php ← الكنترولر ده ← الشاشات: cash-accounts.form، cash-accounts.index، cash-accounts.show
+// الحسابات والشغل الأساسي في: App\Support\CashLedger
 class CashAccountController extends Controller
 {
     public function index(): View

@@ -1,4 +1,5 @@
 {{-- صفحة الموظف: بياناته، وحركاته اللي لسه متصرفتش، وقسايم مرتباته اللي فاتت --}}
+{{-- جاية من: EmployeeController::show() --}}
 @extends('layouts.app')
 
 @section('title', $employee->name)

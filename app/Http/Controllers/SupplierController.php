@@ -10,6 +10,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات الموردين وكشف حساب كل مورد. مفيش مسح: المورد عليه مشتريات ودفعات، فبنوقفه بدل المسح
+// السكة: routes/modules/materials.php ← الكنترولر ده ← الشاشات: suppliers.form، suppliers.index، suppliers.show
+// الحسابات والشغل الأساسي في: App\Support\SupplierStatement
 class SupplierController extends Controller
 {
     public function index(Request $request): View

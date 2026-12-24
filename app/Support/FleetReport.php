@@ -114,13 +114,13 @@ class FleetReport
         return [
             'trips' => $n['trips'],
             'trips_without_hours' => $n['trips_without_hours'],
-            'quantity' => AccountStatement::money($n['quantity']),
-            'hours' => AccountStatement::money($n['hours']),
-            'revenue' => AccountStatement::money($n['revenue']),
-            'liters' => AccountStatement::money($n['liters']),
-            'fuel_cost' => AccountStatement::money($n['fuel_cost']),
-            'maintenance' => AccountStatement::money($n['maintenance']),
-            'operating_cost' => AccountStatement::money($operatingCost),
+            'quantity' => Money::format($n['quantity']),
+            'hours' => Money::format($n['hours']),
+            'revenue' => Money::format($n['revenue']),
+            'liters' => Money::format($n['liters']),
+            'fuel_cost' => Money::format($n['fuel_cost']),
+            'maintenance' => Money::format($n['maintenance']),
+            'operating_cost' => Money::format($operatingCost),
             // متوسط الأمتار في النقلة، ونسبته من سعة العربية (لو السعة متسجّلة)
             'avg_per_trip' => $avgPerTrip,
             'capacity_use' => ($avgPerTrip !== null && $capacity !== null)

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // فاتورة: بتجمّع نقلات عميل (أو مشروع) في فترة
 // total بيتحسب في الكنترولر من النقلات، مش من الفورم
+// الجدول: invoices ← شاشاته في: InvoiceController
 #[Fillable(['customer_id', 'project_id', 'invoice_date', 'period_from', 'period_to', 'total', 'notes'])]
 class Invoice extends Model
 {

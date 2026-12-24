@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات الخامات وكارت كل خامة. مفيش مسح: الخامة عليها مشتريات واستهلاك، فبنوقفها بدل المسح
+// السكة: routes/modules/materials.php ← الكنترولر ده ← الشاشات: materials.form، materials.index، materials.show
+// الحسابات والشغل الأساسي في: App\Support\MaterialStock
 class MaterialController extends Controller
 {
     public function index(): View

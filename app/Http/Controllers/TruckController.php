@@ -3,36 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Truck;
-use App\Support\FleetReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// شاشات العربيات. مفيش مسح: العربية عليها نقلات، فبنوقفها بدل المسح
+// شاشات العربيات (أرقام كل عربية وصفحتها في FleetReportController). مفيش مسح: العربية عليها نقلات، فبنوقفها بدل المسح
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: trucks.form، trucks.index
 class TruckController extends Controller
 {
     public function index(): View
     {
         return view('trucks.index', ['trucks' => Truck::orderBy('code')->orderBy('plate_number')->get()]);
-    }
-
-    // صفحة العربية: أرقامها ونقلاتها وسولارها وصيانتها في فترة (افتراضي الشهر الحالي)
-    public function show(Request $request, Truck $truck): View
-    {
-        $filters = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
-        if (! $request->hasAny(['from', 'to'])) {
-            $filters = ['from' => today()->startOfMonth()->format('Y-m-d'), 'to' => today()->format('Y-m-d')];
-        }
-
-        return view('trucks.show', [
-            'truck' => $truck,
-            'filters' => $filters,
-            'report' => FleetReport::truck($truck, $filters['from'] ?? null, $filters['to'] ?? null),
-        ]);
     }
 
     public function create(): View

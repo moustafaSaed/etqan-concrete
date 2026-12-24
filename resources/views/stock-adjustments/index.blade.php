@@ -1,4 +1,5 @@
 {{-- قايمة تسويات الجرد --}}
+{{-- جاية من: StockAdjustmentController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'تسويات الجرد')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">تسويات الجرد</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             <a href="{{ route('stock-adjustments.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ تسوية جديدة</a>
         @endcan
@@ -23,6 +25,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($adjustments as $adjustment)
                     <tr class="border-t border-slate-200">
                         <td class="whitespace-nowrap p-3">{{ $adjustment->adjustment_date->format('Y-m-d') }}</td>

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // بند مصروفات (كهربا، صيانة، بوفيه...)
+// الجدول: expense_categories ← شاشاته في: ExpenseCategoryController
 #[Fillable(['name', 'is_active'])]
 class ExpenseCategory extends Model
 {

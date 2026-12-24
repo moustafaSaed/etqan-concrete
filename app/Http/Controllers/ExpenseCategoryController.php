@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات بنود المصروفات. مفيش مسح: البند عليه مصروفات، فبنوقفه بدل المسح
+// السكة: routes/modules/cash.php ← الكنترولر ده ← الشاشات: expense-categories.form، expense-categories.index
 class ExpenseCategoryController extends Controller
 {
     public function index(): View

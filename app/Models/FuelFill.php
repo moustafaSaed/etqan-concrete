@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // تموين سولار لعربية: يا كاش من خزنة (cash_account_id) يا آجل على مورد (supplier_id)
+// الجدول: fuel_fills ← شاشاته في: FuelFillController
 #[Fillable(['fill_date', 'truck_id', 'liters', 'price_per_liter', 'total', 'odometer', 'cash_account_id', 'supplier_id', 'notes'])]
 class FuelFill extends Model
 {

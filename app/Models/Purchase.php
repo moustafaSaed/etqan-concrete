@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // سطر شرا: خامة واحدة من مورد. الإجمالي بيتحسب في الكنترولر وقت الحفظ
+// الجدول: purchases ← شاشاته في: PurchaseController
 #[Fillable(['purchase_date', 'supplier_id', 'material_id', 'quantity', 'unit_price', 'total', 'reference', 'notes'])]
 class Purchase extends Model
 {

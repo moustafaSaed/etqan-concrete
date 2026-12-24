@@ -1,4 +1,5 @@
 {{-- قايمة التحويلات بين الخزن، الأحدث فوق --}}
+{{-- جاية من: CashTransferController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'التحويلات')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">التحويلات بين الخزن</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             <a href="{{ route('cash-transfers.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ تحويل جديد</a>
         @endcan
@@ -24,6 +26,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($transfers as $transfer)
                     <tr class="border-t border-slate-200">
                         <td class="whitespace-nowrap p-3">{{ $transfer->transfer_date->format('Y-m-d') }}</td>

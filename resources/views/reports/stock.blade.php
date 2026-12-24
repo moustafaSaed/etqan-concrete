@@ -1,4 +1,5 @@
 {{-- تقرير المخزن: لكل خامة أول الفترة + الشرا − الاستهلاك ± التسويات = آخر الفترة --}}
+{{-- جاية من: MaterialReportController::stock() --}}
 @extends('layouts.app')
 
 @section('title', 'تقرير المخزن')

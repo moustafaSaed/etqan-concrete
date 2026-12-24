@@ -97,8 +97,8 @@ class SyncTest extends TestCase
         $this->fakeServer();
         $old = Customer::factory()->create();
         $changed = Customer::factory()->create();
-        // بعد 10 دقايق (أكتر من هامش الأمان) نزامن أول مرة
-        $this->travel(10)->minutes();
+        // بعد 70 دقيقة (أكتر من هامش الأمان) نزامن أول مرة
+        $this->travel(70)->minutes();
         SyncPusher::run();
 
         // بعد ساعة: عميل واحد بس اتعدّل
@@ -166,7 +166,7 @@ class SyncTest extends TestCase
     {
         $this->fakeServer();
         $customer = Customer::factory()->create();
-        // المزامنة بعد دقيقة من التعديل: جوه هامش الأمان (5 دقايق)
+        // المزامنة بعد دقيقة من التعديل: جوه هامش الأمان (65 دقيقة)
         $this->travel(1)->minutes();
         SyncPusher::run();
 

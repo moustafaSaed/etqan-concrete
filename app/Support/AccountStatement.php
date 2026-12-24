@@ -53,8 +53,8 @@ class AccountStatement
 
             $entries[] = $movement + [
                 // مدين (عليه) لو الأثر موجب، دائن (له) لو سالب
-                'debit' => $effect->isPositive() ? self::money($effect) : null,
-                'credit' => $effect->isNegative() ? self::money($effect->negated()) : null,
+                'debit' => $effect->isPositive() ? Money::format($effect) : null,
+                'credit' => $effect->isNegative() ? Money::format($effect->negated()) : null,
             ];
 
             if ($effect->isPositive()) {
@@ -68,15 +68,15 @@ class AccountStatement
         $balance = $opening;
         foreach ($entries as $i => $entry) {
             $balance = $balance->plus($entry['effect']);
-            $entries[$i]['balance'] = self::money($balance);
+            $entries[$i]['balance'] = Money::format($balance);
         }
 
         return [
-            'opening' => self::money($opening),
+            'opening' => Money::format($opening),
             'entries' => $entries,
-            'total_debit' => self::money($totalDebit),
-            'total_credit' => self::money($totalCredit),
-            'closing' => self::money($balance),
+            'total_debit' => Money::format($totalDebit),
+            'total_credit' => Money::format($totalCredit),
+            'closing' => Money::format($balance),
         ];
     }
 
@@ -88,7 +88,7 @@ class AccountStatement
 
     // مديونية كل العملاء مرة واحدة: [رقم العميل => المديونية]
     // بنستخدمها في تقرير المديونيات واللوحة، بدل ما نعمل كشف لكل عميل لوحده
-    // الجمع بيتعمل في PHP بـ BigDecimal مش بـ SUM في قاعدة البيانات،
+    // النقلات (أكبر جدول) بتتجمع بـ Money::sumGrouped، والباقي في PHP بـ BigDecimal. مفيش SUM عادي،
     // لأن SQLite بيجمع الأرقام العشرية كـ float وممكن يغلط في القروش
     public static function allBalances(): array
     {
@@ -99,15 +99,15 @@ class AccountStatement
         };
 
         // النقلات: العميل جاي من المشروع، فبنعمل join مع جدول المشاريع
-        // cursor = بيقرا صف صف بدل ما يحمّل كل النقلات في الذاكرة مرة واحدة
-        $trips = Trip::query()
-            ->join('projects', 'projects.id', '=', 'trips.project_id')
-            ->select('trips.total', 'trips.pump_price', 'projects.customer_id')
-            ->cursor();
-        foreach ($trips as $trip) {
-            $add($trip->customer_id, $trip->amountDue());
+        // الخرسانة لوحدها والمضخة لوحدها، والمضخة الفاضية (NULL) قاعدة البيانات بتتجاهلها في الجمع
+        $trips = Trip::query()->join('projects', 'projects.id', '=', 'trips.project_id');
+        foreach (['trips.total', 'trips.pump_price'] as $column) {
+            foreach (Money::sumGrouped(clone $trips, 'projects.customer_id', $column) as $customerId => $amount) {
+                $add($customerId, $amount);
+            }
         }
 
+        // cursor = بيقرا صف صف بدل ما يحمّل كل الجدول في الذاكرة مرة واحدة
         foreach (Payment::select('customer_id', 'amount')->cursor() as $payment) {
             $add($payment->customer_id, (string) BigDecimal::of($payment->amount)->negated());
         }
@@ -117,13 +117,7 @@ class AccountStatement
         }
 
         // نحوّل كل رصيد لنص "1234.50"
-        return array_map(fn (BigDecimal $balance) => self::money($balance), $balances);
-    }
-
-    // بيكتب أي مبلغ برقمين بعد العلامة دايمًا: صفر بيبقى "0.00" مش "0"
-    public static function money(BigDecimal $amount): string
-    {
-        return (string) $amount->toScale(2);
+        return array_map(fn (BigDecimal $balance) => Money::format($balance), $balances);
     }
 
     // كل حركات العميل (أو المشروع) مترتبة بالتاريخ

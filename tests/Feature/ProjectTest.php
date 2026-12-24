@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Customer;
+use App\Models\Payment;
 use App\Models\Project;
+use App\Models\Trip;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -100,5 +102,27 @@ class ProjectTest extends TestCase
             ->assertOk()
             ->assertSee('مول')
             ->assertSee('شركة البناء');
+    }
+
+    // المشروع اللي عليه حسابات مينفعش يتنقل لعميل تاني:
+    // نقلاته كانت هتروح للعميل الجديد، ودفعته تفضل عند القديم، فالمديونيتين يبقوا غلط
+    public function test_project_with_account_movements_cannot_move_to_another_customer(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $other = Customer::factory()->create();
+
+        $withTrip = Trip::factory()->create()->project;
+        $withPayment = Project::factory()->create();
+        Payment::factory()->create(['customer_id' => $withPayment->customer_id, 'project_id' => $withPayment->id]);
+
+        foreach ([$withTrip, $withPayment] as $project) {
+            $this->put("/projects/{$project->id}", ['customer_id' => $other->id, 'name' => $project->name])
+                ->assertSessionHasErrors('customer_id');
+            $this->assertNotSame($other->id, $project->fresh()->customer_id);
+
+            // تعديل الاسم عند نفس العميل عادي
+            $this->put("/projects/{$project->id}", ['customer_id' => $project->customer_id, 'name' => 'اسم جديد'])
+                ->assertSessionHasNoErrors();
+        }
     }
 }

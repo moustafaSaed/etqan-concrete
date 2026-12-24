@@ -1,4 +1,5 @@
 {{-- فورم تسجيل أو تعديل شرا خامة من مورد --}}
+{{-- جاية من: PurchaseController::create()، PurchaseController::edit() ← الفورم بيتبعت لـ: PurchaseController::store()، PurchaseController::update() --}}
 @extends('layouts.app')
 
 @section('title', $purchase->exists ? 'تعديل شرا' : 'شرا جديد')
@@ -17,7 +18,9 @@
         <form method="POST"
               action="{{ $purchase->exists ? route('purchases.update', $purchase) : route('purchases.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($purchase->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 // شاشات السواقين (مبدئي). مفيش مسح: السواق عليه نقلات، فبنوقفه بدل المسح
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: drivers.form، drivers.index
 class DriverController extends Controller
 {
     public function index(): View

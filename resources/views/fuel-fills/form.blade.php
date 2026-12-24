@@ -1,4 +1,5 @@
 {{-- فورم تموين سولار: اللترات والسعر، واتدفع كاش من خزنة ولا آجل على مورد --}}
+{{-- جاية من: FuelFillController::create()، FuelFillController::edit() ← الفورم بيتبعت لـ: FuelFillController::store()، FuelFillController::update() --}}
 @extends('layouts.app')
 
 @section('title', $fill->exists ? 'تعديل تموين سولار' : 'تموين سولار جديد')
@@ -15,7 +16,9 @@
         <form method="POST"
               action="{{ $fill->exists ? route('fuel-fills.update', $fill) : route('fuel-fills.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($fill->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -79,19 +82,22 @@
                         </select>
                         @include('partials.field-error', ['field' => 'cash_account_id'])
                     </div>
-                    <div>
-                        <label class="flex items-center gap-2">
-                            <input type="radio" name="paid_by" value="{{ \App\Enums\FuelPaymentMethod::Credit->value }}" @checked($paidBy === \App\Enums\FuelPaymentMethod::Credit->value)>
-                            {{ \App\Enums\FuelPaymentMethod::Credit->label() }}
-                        </label>
-                        <select name="supplier_id" aria-label="المورد" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
-                            <option value="">اختار المورد</option>
-                            @foreach ($suppliers as $supplier)
-                                <option value="{{ $supplier->id }}" @selected(old('supplier_id', $fill->supplier_id) == $supplier->id)>{{ $supplier->name }}</option>
-                            @endforeach
-                        </select>
-                        @include('partials.field-error', ['field' => 'supplier_id'])
-                    </div>
+                    {{-- الآجل بيظهر بس لو موديول الموردين مفتوح --}}
+                    @if ($creditAllowed)
+                        <div>
+                            <label class="flex items-center gap-2">
+                                <input type="radio" name="paid_by" value="{{ \App\Enums\FuelPaymentMethod::Credit->value }}" @checked($paidBy === \App\Enums\FuelPaymentMethod::Credit->value)>
+                                {{ \App\Enums\FuelPaymentMethod::Credit->label() }}
+                            </label>
+                            <select name="supplier_id" aria-label="المورد" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                                <option value="">اختار المورد</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier->id }}" @selected(old('supplier_id', $fill->supplier_id) == $supplier->id)>{{ $supplier->name }}</option>
+                                @endforeach
+                            </select>
+                            @include('partials.field-error', ['field' => 'supplier_id'])
+                        </div>
+                    @endif
                 </div>
                 @include('partials.field-error', ['field' => 'paid_by'])
             </fieldset>

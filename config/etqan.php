@@ -21,21 +21,5 @@ return [
     // أقصى وقت نستنى فيه رد السيرفر (بالثواني) قبل ما نعتبر النت مقطوع
     'sync_timeout' => (int) env('ETQAN_SYNC_TIMEOUT', 30),
 
-    // ===== الجداول اللي بتتبعت للسيرفر =====
-    // جداول الشغل بس. المستخدمين (فيهم كلمات السر) والـ sessions والكاش مش بيتبعتوا
-    // ⚠️ أي جدول جديد عايزينه يوصل للوحة المالك لازم يتضاف هنا
-    'sync_tables' => [
-        // المبيعات
-        'mix_types', 'customers', 'projects', 'price_lists', 'trucks', 'drivers',
-        'trips', 'invoices', 'payments', 'account_adjustments',
-        // الخزنة والمصروفات
-        'cash_accounts', 'expense_categories', 'expenses', 'cash_transactions', 'cash_transfers',
-        // الخامات والموردين
-        'materials', 'suppliers', 'purchases', 'supplier_payments', 'mix_materials',
-        'material_consumptions', 'stock_adjustments',
-        // الأسطول
-        'fuel_fills',
-        // المرتبات
-        'employees', 'payroll_entries', 'payroll_runs', 'payroll_lines',
-    ],
+    // الجداول اللي بتتبعت للسيرفر مكتوبة مع كل موديول في config/modules.php (sync_tables)
 ];

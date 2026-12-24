@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 // استهلاك خامة واحدة في نقلة واحدة. بيتعمل لوحده من MaterialStock::recordConsumption
+// الجدول: material_consumptions
 #[Fillable(['trip_id', 'material_id', 'quantity'])]
 class MaterialConsumption extends Model
 {

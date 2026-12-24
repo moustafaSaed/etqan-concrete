@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 // (جهاز المحطة) محاولة مزامنة واحدة: بدأت وخلصت إمتى، ونجحت ولا لأ
+// الجدول: sync_runs
 #[Fillable(['started_at', 'finished_at', 'status', 'rows_sent', 'error'])]
 class SyncRun extends Model
 {

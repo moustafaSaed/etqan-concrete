@@ -1,4 +1,5 @@
 {{-- مسير شهر = قسايم المرتبات. كل قسيمة في كارت لوحدها، والطباعة بتحط كل قسيمة في صفحة --}}
+{{-- جاية من: PayrollRunController::show() ← الفورم بيتبعت لـ: PayrollRunController::destroy() --}}
 @extends('layouts.app')
 
 @section('title', 'مسير شهر '.$run->month)

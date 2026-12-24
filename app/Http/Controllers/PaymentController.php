@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات المدفوعات. مفيش مسح: لو دفعة اتسجّلت غلط، بتتعدّل
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: payments.form، payments.index
 class PaymentController extends Controller
 {
     public function index(): View

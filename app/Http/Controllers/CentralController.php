@@ -8,6 +8,7 @@ use Illuminate\View\View;
 
 // (السيرفر المركزي) لوحة المالك: كل مستخدم بيشوف المحطات اللي متربوطة بيه بس
 // الأرقام كلها جاية من الملخص اللي المحطة حسبته وبعتته (summary)، فهي نفس أرقام المحطة بالظبط
+// السكة: routes/web.php ← الكنترولر ده ← الشاشات: central.index، central.show
 class CentralController extends Controller
 {
     // عدد النقلات اللي بتظهر في "آخر النقلات"

@@ -1,4 +1,5 @@
 {{-- صفحة العميل: بياناته ومشاريعه --}}
+{{-- جاية من: CustomerController::show() --}}
 @extends('layouts.app')
 
 @section('title', $customer->name)

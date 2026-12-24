@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 // شاشات المشتريات. مفيش مسح: لو شرا اتسجّل غلط بيتعدّل
+// السكة: routes/modules/materials.php ← الكنترولر ده ← الشاشات: purchases.form، purchases.index
 class PurchaseController extends Controller
 {
     // القايمة بفلتر (فترة، مورد، خامة) وإجمالي اللي ظاهر

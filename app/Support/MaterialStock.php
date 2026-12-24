@@ -128,14 +128,14 @@ class MaterialStock
             $stock[$material->id] = BigDecimal::of($material->opening_stock);
         }
 
-        foreach (Purchase::select('material_id', 'quantity')->cursor() as $row) {
-            $stock[$row->material_id] = $stock[$row->material_id]->plus($row->quantity);
+        // مجموع كل جدول لكل خامة: المشتريات والتسويات بتزوّد (التسوية ممكن تبقى بالسالب)، والاستهلاك بيقلّل
+        foreach ([Purchase::query(), StockAdjustment::query()] as $query) {
+            foreach (Money::sumGrouped($query, 'material_id', 'quantity', 3) as $materialId => $quantity) {
+                $stock[$materialId] = $stock[$materialId]->plus($quantity);
+            }
         }
-        foreach (MaterialConsumption::select('material_id', 'quantity')->cursor() as $row) {
-            $stock[$row->material_id] = $stock[$row->material_id]->minus($row->quantity);
-        }
-        foreach (StockAdjustment::select('material_id', 'quantity')->cursor() as $row) {
-            $stock[$row->material_id] = $stock[$row->material_id]->plus($row->quantity);
+        foreach (Money::sumGrouped(MaterialConsumption::query(), 'material_id', 'quantity', 3) as $materialId => $quantity) {
+            $stock[$materialId] = $stock[$materialId]->minus($quantity);
         }
 
         return array_map(fn (BigDecimal $qty) => self::qty($qty), $stock);
@@ -193,24 +193,20 @@ class MaterialStock
         }
 
         // 3) الاستهلاك: سطر واحد لكل يوم (مجموع نقلات اليوم) بدل سطر لكل نقلة، عشان الكارت ميطولش
-        $byDay = [];
-        $rows = MaterialConsumption::query()
+        // المفتاح trip_date بييجي "2026-12-31 00:00:00"، و Carbon بيفهمه
+        $consumption = MaterialConsumption::query()
             ->join('trips', 'trips.id', '=', 'material_consumptions.trip_id')
-            ->where('material_consumptions.material_id', $material->id)
-            ->select('material_consumptions.quantity', 'trips.trip_date')
-            ->cursor();
-        foreach ($rows as $row) {
-            $day = substr($row->trip_date, 0, 10); // "2026-12-31 00:00:00" ← "2026-12-31"
-            $byDay[$day]['qty'] = ($byDay[$day]['qty'] ?? BigDecimal::zero())->plus($row->quantity);
-            $byDay[$day]['count'] = ($byDay[$day]['count'] ?? 0) + 1;
-        }
-        foreach ($byDay as $day => $info) {
+            ->where('material_consumptions.material_id', $material->id);
+        $tripsPerDay = (clone $consumption)->toBase()
+            ->selectRaw('trips.trip_date as day, COUNT(*) as trips_count')
+            ->groupBy('trips.trip_date')->pluck('trips_count', 'day');
+        foreach (Money::sumGrouped($consumption, 'trips.trip_date', 'material_consumptions.quantity', 3) as $day => $quantity) {
             $movements[] = [
                 'date' => Carbon::parse($day),
                 'kind' => StockMovementKind::Consumption,
                 'model' => null, // مالهاش صف واحد نعدّله: دي مجموع نقلات اليوم
-                'description' => "{$info['count']} نقلة",
-                'effect' => (string) $info['qty']->negated(),
+                'description' => "{$tripsPerDay[$day]} نقلة",
+                'effect' => (string) BigDecimal::of($quantity)->negated(),
             ];
         }
 

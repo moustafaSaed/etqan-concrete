@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات تسوية الجرد. مفيش مسح: لو تسوية اتسجّلت غلط بتتعدّل
+// السكة: routes/modules/materials.php ← الكنترولر ده ← الشاشات: stock-adjustments.form، stock-adjustments.index
 class StockAdjustmentController extends Controller
 {
     public function index(): View

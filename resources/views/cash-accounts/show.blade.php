@@ -1,4 +1,5 @@
 {{-- كشف حساب خزنة: كل الحركات بالترتيب ومعاها الرصيد بعد كل حركة --}}
+{{-- جاية من: CashAccountController::show() --}}
 @extends('layouts.app')
 
 @section('title', 'كشف '.$account->name)

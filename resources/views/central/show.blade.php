@@ -1,4 +1,5 @@
 {{-- (السيرفر المركزي) أرقام محطة واحدة: من الملخص اللي المحطة بعتته + آخر النقلات --}}
+{{-- جاية من: CentralController::show() --}}
 @extends('layouts.app')
 
 @section('title', $plant->name)

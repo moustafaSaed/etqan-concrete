@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 // الكنترولر ده مسؤول عن الدخول والخروج من البرنامج
+// السكة: routes/web.php ← الكنترولر ده ← الشاشات: auth.login
 class LoginController extends Controller
 {
     // يعرض صفحة تسجيل الدخول

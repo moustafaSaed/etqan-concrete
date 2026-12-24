@@ -19,6 +19,8 @@ use Illuminate\View\View;
 
 // شاشات النقلات: القايمة، والإضافة، والتعديل
 // مفيش مسح: النقلة فلوس على العميل، ومسحها بالغلط يبوّظ الحساب
+// السكة: routes/modules/sales.php ← الكنترولر ده ← الشاشات: trips.form، trips.index
+// الحسابات والشغل الأساسي في: App\Support\MaterialStock، App\Support\TripPricing
 class TripController extends Controller
 {
     public function index(): View
@@ -174,15 +176,19 @@ class TripController extends Controller
 
     private function validated(Request $request, ?Trip $trip = null): array
     {
+        // الخلطة والعربية والسواق لازم يكونوا شغالين، إلا لو هما نفس اللي متسجّلين في النقلة من قبل
+        $activeOr = fn (string $table, ?int $currentId) => Rule::exists($table, 'id')
+            ->where(fn ($q) => $q->where('is_active', true)->orWhere('id', $currentId));
+
         $data = $request->validate([
             'order_number' => ['required', 'string', 'max:50', Rule::unique('trips')->ignore($trip)],
             'trip_date' => ['required', 'date'],
             'project_id' => ['required', 'integer', 'exists:projects,id'],
-            'mix_type_id' => ['required', 'integer', 'exists:mix_types,id'],
+            'mix_type_id' => ['required', 'integer', $activeOr('mix_types', $trip?->mix_type_id)],
             // الكمية لازم تبقى أكبر من صفر، وبحد أقصى رقمين بعد العلامة
             'quantity' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:999999.99'],
-            'truck_id' => ['required', 'integer', 'exists:trucks,id'],
-            'driver_id' => ['required', 'integer', 'exists:drivers,id'],
+            'truck_id' => ['required', 'integer', $activeOr('trucks', $trip?->truck_id)],
+            'driver_id' => ['required', 'integer', $activeOr('drivers', $trip?->driver_id)],
             // ساعات تشغيل العربية في النقلة (اختياري)، بحد أقصى 24 ساعة
             'operating_hours' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:24'],
             'has_pump' => ['boolean'],

@@ -1,4 +1,5 @@
 {{-- فورم تسوية جرد: الفرق بين اللي في المخزن فعلًا واللي في البرنامج --}}
+{{-- جاية من: StockAdjustmentController::create()، StockAdjustmentController::edit() ← الفورم بيتبعت لـ: StockAdjustmentController::store()، StockAdjustmentController::update() --}}
 @extends('layouts.app')
 
 @section('title', $adjustment->exists ? 'تعديل تسوية جرد' : 'تسوية جرد جديدة')
@@ -12,7 +13,9 @@
         <form method="POST"
               action="{{ $adjustment->exists ? route('stock-adjustments.update', $adjustment) : route('stock-adjustments.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($adjustment->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">

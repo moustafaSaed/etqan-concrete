@@ -1,4 +1,5 @@
 {{-- كشف حساب عميل أو مشروع: كل الحركات بالترتيب ومعاها الرصيد بعد كل حركة --}}
+{{-- جاية من: ReportController::statement() --}}
 @extends('layouts.app')
 
 @section('title', 'كشف حساب '.$customer->name)

@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\CashLedger;
 use App\Support\Payroll;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 // تيستات الموظفين وحركات المرتب
@@ -28,7 +29,7 @@ class EmployeesAndPayrollEntriesTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    private function entry(array $data): \Illuminate\Testing\TestResponse
+    private function entry(array $data): TestResponse
     {
         return $this->post('/payroll-entries', array_merge(['entry_date' => '2026-12-10', 'employee_id' => $this->employee->id], $data));
     }

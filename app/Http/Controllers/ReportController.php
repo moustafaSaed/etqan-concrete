@@ -3,22 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\Material;
 use App\Models\Project;
-use App\Models\Supplier;
 use App\Support\AccountStatement;
 use App\Support\CashLedger;
-use App\Support\FleetReport;
-use App\Support\MaterialStock;
-use App\Support\SupplierStatement;
+use App\Support\Money;
 use Brick\Math\BigDecimal;
-use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-// التقارير: كشف حساب العميل أو المشروع، وتقرير المديونيات، وتقرير الخزنة اليومي
+// تقارير الموديولات الأساسية: كشف حساب العميل أو المشروع، وتقرير المديونيات، وتقرير الخزنة اليومي
+// (تقارير الخامات في MaterialReportController، والأسطول في FleetReportController، عشان كل موديول يبقى لوحده)
 // كلها للعرض بس، فمتاحة للمالك ومدخل البيانات
+// السكة: routes/modules/cash.php و routes/modules/sales.php ← الكنترولر ده ← الشاشات: reports.cash-daily، reports.debts، reports.statement
+// الحسابات والشغل الأساسي في: App\Support\AccountStatement، App\Support\CashLedger
 class ReportController extends Controller
 {
     // كشف حساب عميل. لو الرابط فيه project_id يبقى كشف مشروع واحد بس
@@ -68,8 +67,8 @@ class ReportController extends Controller
         return view('reports.debts', [
             'balances' => $balances,
             'customers' => $customers,
-            'totalOwed' => AccountStatement::money($totalOwed),
-            'totalCredit' => AccountStatement::money($totalCredit),
+            'totalOwed' => Money::format($totalOwed),
+            'totalCredit' => Money::format($totalCredit),
         ]);
     }
 
@@ -87,66 +86,6 @@ class ReportController extends Controller
             'previousDate' => Carbon::parse($date)->subDay()->format('Y-m-d'),
             'nextDate' => Carbon::parse($date)->addDay()->format('Y-m-d'),
             'report' => CashLedger::daily($date),
-        ]);
-    }
-
-    // تقرير مديونيات الموردين: اللي علينا لكل مورد، الأكبر فوق
-    public function supplierDebts(): View
-    {
-        // الموردين اللي رصيدهم مش صفر بس
-        $balances = array_filter(SupplierStatement::allBalances(), fn ($balance) => ! BigDecimal::of($balance)->isZero());
-        uasort($balances, fn ($a, $b) => BigDecimal::of($b)->compareTo($a));
-
-        // إجمالي اللي علينا (الأرصدة الموجبة)، وإجمالي اللي لينا (لو دفعنا لمورد زيادة)
-        $totalOwed = BigDecimal::zero();
-        $totalAdvance = BigDecimal::zero();
-        foreach ($balances as $balance) {
-            if (BigDecimal::of($balance)->isPositive()) {
-                $totalOwed = $totalOwed->plus($balance);
-            } else {
-                $totalAdvance = $totalAdvance->plus(BigDecimal::of($balance)->negated());
-            }
-        }
-
-        return view('reports.supplier-debts', [
-            'balances' => $balances,
-            'suppliers' => Supplier::whereIn('id', array_keys($balances))->get()->keyBy('id'),
-            'totalOwed' => AccountStatement::money($totalOwed),
-            'totalAdvance' => AccountStatement::money($totalAdvance),
-        ]);
-    }
-
-    // تقرير المخزن: لكل خامة رصيد أول الفترة، والمشتريات، والاستهلاك، والتسويات، والرصيد آخر الفترة
-    public function stock(Request $request): View
-    {
-        $filters = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
-
-        $rows = [];
-        foreach (Material::orderByDesc('is_active')->orderBy('name')->get() as $material) {
-            $rows[] = ['material' => $material] + MaterialStock::for($material, $filters['from'] ?? null, $filters['to'] ?? null);
-        }
-
-        return view('reports.stock', ['rows' => $rows, 'filters' => $filters]);
-    }
-
-    // تقرير الأسطول: لكل عربية في فترة شغلها ومصروفها وكفاءتها
-    // من غير فترة = الشهر الحالي (عشان التقرير يبقى له معنى من أول ما يتفتح)
-    public function fleet(Request $request): View
-    {
-        $filters = $request->validate([
-            'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
-        ]);
-        if (! $request->hasAny(['from', 'to'])) {
-            $filters = ['from' => today()->startOfMonth()->format('Y-m-d'), 'to' => today()->format('Y-m-d')];
-        }
-
-        return view('reports.fleet', [
-            'filters' => $filters,
-            'report' => FleetReport::all($filters['from'] ?? null, $filters['to'] ?? null),
         ]);
     }
 }

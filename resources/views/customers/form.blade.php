@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل عميل --}}
+{{-- جاية من: CustomerController::create()، CustomerController::edit() ← الفورم بيتبعت لـ: CustomerController::store()، CustomerController::update() --}}
 @extends('layouts.app')
 
 @section('title', $customer->exists ? 'تعديل عميل' : 'عميل جديد')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $customer->exists ? route('customers.update', $customer) : route('customers.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($customer->exists) @method('PUT') @endif
 
         <div>

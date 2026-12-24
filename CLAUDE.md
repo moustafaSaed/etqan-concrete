@@ -33,7 +33,10 @@
 ## طريقة الشغل
 - خطط المراحل في `docs/` (`phase-1-plan.md` لحد `phase-6-plan.md`، كلها خلصت). أي شغل جديد: خطة الأول، وبالترتيب.
 - البرنامج بيشتغل في وضعين (`ETQAN_MODE`): `plant` على جهاز المحطة و`central` على السيرفر المركزي. شوف `docs/phase-6-plan.md` و`docs/deploy-central.md`.
-- أي جدول جديد عايزه يوصل للوحة المالك: ضيفه في `sync_tables` في `config/etqan.php`.
+- خريطة الكود وإزاي تضيف أو تقفل أو تشيل موديول: `docs/architecture.md`. كل موديول متعرّف في `config/modules.php` وروابطه في `routes/modules/`.
+- أي جدول جديد عايزه يوصل للوحة المالك: ضيفه في `sync_tables` بتاع الموديول في `config/modules.php`.
+- أي جدول بيدخّل أو يخرّج فلوس من الخزنة: كلاس في `app/Support/Ledger/Cash` مكتوب في `cash_sources`.
+- كل كنترولر فوقه سطر `// السكة:`، وكل شاشة فوقها سطر `جاية من:`. لو غيّرت اسم دالة غيّرهم (`CommentsTest` بيتأكد).
 - كل خطوة = **Pull Request صغير**، وصفه بالعربي: إيه اللي اتعمل، وليه، وإزاي تجرّبه.
 - قبل أي PR: `php artisan test` لازم ينجح كله.
 - متغيّرش Migration اتدمج في `main` بالفعل. اعمل Migration جديد للتعديل.
@@ -43,5 +46,6 @@
 composer run setup      # أول مرة: يسطّب كل حاجة ويجهز قاعدة البيانات
 composer run dev        # يشغّل البرنامج للتطوير
 php artisan test        # يشغّل كل التيستات
+php artisan db:seed --class=DemoSeeder   # بيانات تجريبية (على قاعدة بيانات مفيهاش نقلات)
 php artisan migrate:fresh --seed   # يمسح قاعدة البيانات ويبنيها من الأول (للتطوير بس!)
 ```

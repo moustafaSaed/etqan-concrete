@@ -1,4 +1,5 @@
 {{-- قايمة دفعات الموردين بفلتر وإجمالي --}}
+{{-- جاية من: SupplierPaymentController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'دفعات الموردين')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">دفعات الموردين</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             <a href="{{ route('supplier-payments.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ دفعة جديدة</a>
         @endcan
@@ -49,6 +51,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($payments as $payment)
                     <tr class="border-t border-slate-200">
                         <td class="whitespace-nowrap p-3">{{ $payment->payment_date->format('Y-m-d') }}</td>

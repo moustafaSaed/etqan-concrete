@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // خزنة أو حساب بنك. الرصيد مش متخزّن هنا، بيتحسب من الحركات
+// الجدول: cash_accounts ← شاشاته في: CashAccountController
 #[Fillable(['name', 'type', 'opening_balance', 'is_active', 'notes'])]
 class CashAccount extends Model
 {

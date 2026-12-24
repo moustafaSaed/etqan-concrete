@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // نقلة خرسانة لمشروع
 // unit_price و total بيتحسبوا في الكنترولر وقت الحفظ، إلا لو مدخل البيانات اختار "سعر يدوي"
+// الجدول: trips ← شاشاته في: TripController
 #[Fillable([
     'order_number', 'trip_date', 'project_id', 'mix_type_id', 'quantity',
     'unit_price', 'price_is_manual', 'total', 'truck_id', 'driver_id', 'operating_hours', 'has_pump', 'pump_price', 'notes',

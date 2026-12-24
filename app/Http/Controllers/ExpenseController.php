@@ -6,7 +6,7 @@ use App\Models\CashAccount;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\Truck;
-use App\Support\AccountStatement;
+use App\Support\Money;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,6 +14,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // شاشات المصروفات. مفيش مسح: لو مصروف اتسجّل غلط بيتعدّل
+// السكة: routes/modules/cash.php ← الكنترولر ده ← الشاشات: expenses.form، expenses.index
 class ExpenseController extends Controller
 {
     // القايمة بفلتر (فترة، بند، خزنة) وإجمالي اللي ظاهر، وإجمالي كل بند
@@ -55,8 +56,8 @@ class ExpenseController extends Controller
         return view('expenses.index', [
             'expenses' => $expenses,
             'filters' => $filters,
-            'total' => AccountStatement::money($total),
-            'byCategory' => array_map(fn (BigDecimal $amount) => AccountStatement::money($amount), $byCategory),
+            'total' => Money::format($total),
+            'byCategory' => array_map(fn (BigDecimal $amount) => Money::format($amount), $byCategory),
             'categories' => ExpenseCategory::orderBy('name')->get(),
             'accounts' => CashAccount::orderBy('name')->get(),
         ]);

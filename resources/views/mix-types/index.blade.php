@@ -1,4 +1,5 @@
 {{-- قايمة أنواع الخلطات --}}
+{{-- جاية من: MixTypeController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'الخلطات')
@@ -38,7 +39,9 @@
                         </td>
                         <td class="flex gap-3 p-3">
                             {{-- الوصفة: كام من كل خامة في المتر. المالك بيشوفها بس --}}
-                            <a href="{{ route('mix-types.recipe.edit', $mixType) }}" class="text-blue-700 hover:underline">الوصفة</a>
+                            @module('materials')
+                                <a href="{{ route('mix-types.recipe.edit', $mixType) }}" class="text-blue-700 hover:underline">الوصفة</a>
+                            @endmodule
                             @can('edit-data')
                                 <a href="{{ route('mix-types.edit', $mixType) }}" class="text-blue-700 hover:underline">تعديل</a>
                             @endcan

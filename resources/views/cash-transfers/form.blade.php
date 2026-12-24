@@ -1,4 +1,5 @@
 {{-- فورم تحويل فلوس من خزنة لخزنة --}}
+{{-- جاية من: CashTransferController::create()، CashTransferController::edit() ← الفورم بيتبعت لـ: CashTransferController::store()، CashTransferController::update() --}}
 @extends('layouts.app')
 
 @section('title', $transfer->exists ? 'تعديل تحويل' : 'تحويل جديد')
@@ -13,7 +14,9 @@
         <form method="POST"
               action="{{ $transfer->exists ? route('cash-transfers.update', $transfer) : route('cash-transfers.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($transfer->exists) @method('PUT') @endif
 
             <div class="grid gap-4 sm:grid-cols-2">

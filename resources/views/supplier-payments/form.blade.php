@@ -1,4 +1,5 @@
 {{-- فورم تسجيل أو تعديل دفعة لمورد --}}
+{{-- جاية من: SupplierPaymentController::create()، SupplierPaymentController::edit() ← الفورم بيتبعت لـ: SupplierPaymentController::store()، SupplierPaymentController::update() --}}
 @extends('layouts.app')
 
 @section('title', $payment->exists ? 'تعديل دفعة مورد' : 'دفعة مورد جديدة')
@@ -12,7 +13,9 @@
         <form method="POST"
               action="{{ $payment->exists ? route('supplier-payments.update', $payment) : route('supplier-payments.store') }}"
               class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+            {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
             @csrf
+            {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
             @if ($payment->exists) @method('PUT') @endif
 
             <div>

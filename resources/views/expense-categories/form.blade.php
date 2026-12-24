@@ -1,4 +1,5 @@
 {{-- فورم إضافة أو تعديل بند مصروفات --}}
+{{-- جاية من: ExpenseCategoryController::create()، ExpenseCategoryController::edit() ← الفورم بيتبعت لـ: ExpenseCategoryController::store()، ExpenseCategoryController::update() --}}
 @extends('layouts.app')
 
 @section('title', $category->exists ? 'تعديل بند' : 'بند جديد')
@@ -9,7 +10,9 @@
     <form method="POST"
           action="{{ $category->exists ? route('expense-categories.update', $category) : route('expense-categories.store') }}"
           class="max-w-lg space-y-4 rounded-lg bg-white p-6 shadow">
+        {{-- csrf = رمز حماية بيأكد إن الفورم جاي من البرنامج نفسه --}}
         @csrf
+        {{-- PUT = ده تعديل مش إضافة (المتصفح بيبعت GET و POST بس، فبنقولها لـ Laravel كده) --}}
         @if ($category->exists) @method('PUT') @endif
 
         <div>

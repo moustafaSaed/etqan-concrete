@@ -1,4 +1,5 @@
 {{-- قايمة النقلات، الأحدث فوق --}}
+{{-- جاية من: TripController::index() --}}
 @extends('layouts.app')
 
 @section('title', 'النقلات')
@@ -6,6 +7,7 @@
 @section('content')
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-2xl font-bold">النقلات</h1>
+        {{-- زرار الإضافة لمدخل البيانات بس، والمالك مش بيشوفه --}}
         @can('edit-data')
             <a href="{{ route('trips.create') }}" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">+ نقلة جديدة</a>
         @endcan
@@ -28,6 +30,7 @@
                 </tr>
             </thead>
             <tbody>
+                {{-- سطر لكل صف، ولو القايمة فاضية بيظهر الكلام اللي تحت @empty --}}
                 @forelse ($trips as $trip)
                     <tr class="border-t border-slate-200">
                         <td class="whitespace-nowrap p-3">{{ $trip->trip_date->format('Y-m-d') }}</td>
